@@ -1,0 +1,81 @@
+name: Desktop App Release (Windows, macOS, Linux)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            extra_flags: --win nsis portable --x64
+          - os: macos-14
+            platform: mac-arm64
+            extra_flags: --mac dmg --arm64
+          - os: macos-15-intel
+            platform: mac-x64
+            extra_flags: --mac dmg --x64
+          - os: ubuntu-latest
+            platform: linux
+            extra_flags: --linux AppImage --x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Package Native Desktop App (${{ matrix.platform }})
+        run: npx --yes electron-builder --config electron-builder.yml ${{ matrix.extra_flags }} --publish never
+
+      - name: Upload Desktop artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+          if-no-files-found: error
+
+  publish-desktop-release:
+    needs: build-desktop
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all Desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-desktop
+          merge-multiple: true
+
+      - name: Generate DESKTOP_SHA256SUMS.txt
+        working-directory: dist-desktop
+        run: sha256sum * > DESKTOP_SHA256SUMS.txt
+
+      - name: Attach Desktop installers to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-desktop/*
+          generate_release_notes: true

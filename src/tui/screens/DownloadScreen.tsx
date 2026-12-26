@@ -4,6 +4,7 @@ import { theme } from '../theme.js';
 import { ProgressBar } from '../components/ui/ProgressBar.js';
 import { KeyHint } from '../components/ui/KeyHint.js';
 import { Layout } from '../components/ui/Layout.js';
+import { Spinner } from '../components/ui/Spinner.js';
 import { useTerminalSize } from '../hooks/useTerminalSize.js';
 import type { IDownloadProgress } from '@nazzel/domain/types.js';
 
@@ -15,15 +16,18 @@ export interface DownloadScreenProps {
 
 function formatBytes(bytes: number | null): string {
   if (bytes === null) {
-    return '???';
+    return '--';
   }
   const mb = bytes / (1024 * 1024);
+  if (mb >= 1024) {
+    return `${(mb / 1024).toFixed(2)} GB`;
+  }
   return `${mb.toFixed(2)} MB`;
 }
 
 function formatEta(seconds: number | null): string {
   if (seconds === null) {
-    return 'Unknown ETA';
+    return '--:--';
   }
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -31,7 +35,7 @@ function formatEta(seconds: number | null): string {
 }
 
 export function DownloadScreen({ title, progress, onCancel }: DownloadScreenProps) {
-  const { columns, isNarrow } = useTerminalSize();
+  const { columns } = useTerminalSize();
 
   useInput((input, key) => {
     if (key.escape || input === 'q') {
@@ -46,12 +50,7 @@ export function DownloadScreen({ title, progress, onCancel }: DownloadScreenProp
   const eta = formatEta(progress?.eta ?? null);
   const phase = progress?.phase ?? 'downloading';
 
-  // Fixed widths to prevent layout thrashing
-  const speedStr = speed.padEnd(12, ' ');
-  const fracStr = `${downloaded} / ${total}`.padStart(18, ' ');
-  const etaStr = `ETA: ${eta}`.padEnd(12, ' ');
-
-  const barWidth = Math.max(10, columns - (isNarrow ? 10 : 50));
+  const barWidth = Math.max(20, Math.min(54, columns - 16));
 
   return (
     <Layout
@@ -59,41 +58,45 @@ export function DownloadScreen({ title, progress, onCancel }: DownloadScreenProp
       subtitle={title || 'Media File'}
       footer={<KeyHint keys={[{ key: 'q', label: 'Cancel' }]} />}
     >
-      <Box paddingX={2} marginY={1} flexDirection="column">
+      <Box marginY={1} flexDirection="column">
         {phase === 'merging' || phase === 'converting' ? (
-          <Box padding={1} borderStyle="round" borderColor={theme.info}>
-            <Text color={theme.info}>Processing media (merging/converting)...</Text>
+          <Box>
+            <Spinner />
+            <Text color={theme.accent} bold>
+              {' '}
+              Processing media (merging/converting)...
+            </Text>
           </Box>
         ) : (
-          <Box flexDirection="column" padding={1} borderStyle="round" borderColor={theme.primary}>
-            <Box marginBottom={1} flexDirection={isNarrow ? 'column' : 'row'}>
-              <ProgressBar percent={pct} width={barWidth} />
-              <Box marginLeft={isNarrow ? 0 : 2} marginTop={isNarrow ? 1 : 0}>
-                <Text color={theme.primary} bold>
-                  {pct.toFixed(1)}%
-                </Text>
-              </Box>
+          <Box flexDirection="column">
+            <Box marginBottom={1}>
+              <Text color={theme.text} bold>
+                {title || 'Media File'}
+              </Text>
             </Box>
 
-            <Box flexDirection={isNarrow ? 'column' : 'row'} justifyContent="space-between">
-              <Box>
-                <Text color={theme.muted}>SPEED: </Text>
-                <Text color={theme.text} bold>
-                  {speedStr}
-                </Text>
-              </Box>
-              <Box>
-                <Text color={theme.muted}>SIZE: </Text>
-                <Text color={theme.text} bold>
-                  {fracStr}
-                </Text>
-              </Box>
-              <Box>
-                <Text color={theme.muted}>ETA: </Text>
-                <Text color={theme.highlight} bold>
-                  {etaStr}
-                </Text>
-              </Box>
+            <Box marginBottom={1}>
+              <ProgressBar percent={pct} width={barWidth} />
+              <Text color={theme.primary} bold>
+                {' '}
+                {pct.toFixed(1)}%
+              </Text>
+            </Box>
+
+            <Box>
+              <Text color={theme.muted}>Speed: </Text>
+              <Text color={theme.success} bold>
+                {speed}
+              </Text>
+              <Text color={theme.borderDim}> | </Text>
+              <Text color={theme.muted}>Size: </Text>
+              <Text color={theme.text}>
+                {downloaded} / {total}
+              </Text>
+              <Text color={theme.borderDim}> | </Text>
+              <Text color={theme.highlight} bold>
+                ETA: {eta}
+              </Text>
             </Box>
           </Box>
         )}

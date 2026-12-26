@@ -9,6 +9,7 @@ import { updateCommand } from './commands/update.js';
 import { versionCommand } from './commands/version.js';
 import { repairCommand } from './commands/repair.js';
 import { uninstallCommand } from './commands/uninstall.js';
+import { uiCommand } from './commands/ui.js';
 import { NAZZEL_VERSION } from '../shared/version.js';
 
 export function createCli(): Command {
@@ -51,6 +52,7 @@ export function createCli(): Command {
   program.addCommand(versionCommand());
   program.addCommand(repairCommand());
   program.addCommand(uninstallCommand());
+  program.addCommand(uiCommand());
 
   return program;
 }

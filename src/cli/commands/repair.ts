@@ -1,5 +1,4 @@
 import { Command } from 'commander';
-import { LifecycleManager } from '../../application/LifecycleManager.js';
 import { createCompositionRoot } from '../CompositionRoot.js';
 
 export function repairCommand(): Command {
@@ -7,11 +6,10 @@ export function repairCommand(): Command {
   cmd.description('Repair Nazzel installation and dependencies');
 
   cmd.action(async () => {
-    const lifecycle = new LifecycleManager();
-
     try {
       process.stdout.write(`Starting repair...\n`);
       const root = await createCompositionRoot();
+      const lifecycle = root.lifecycleManager;
       const repairs = await lifecycle.repair(root.depManager);
 
       process.stdout.write(`\nRepair completed.\n`);

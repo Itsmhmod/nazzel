@@ -33,6 +33,16 @@ export interface IMediaFormat {
   readonly isAudioOnly: boolean;
 }
 
+/** A single entry inside an analyzed playlist. */
+export interface IPlaylistItem {
+  readonly id: string;
+  readonly title: string;
+  readonly url: string;
+  readonly duration: number | null;
+  readonly thumbnail: string | null;
+  readonly uploader: string | null;
+}
+
 /** Analyzed metadata for a single media URL. */
 export interface IMediaInfo {
   /** yt-dlp's internal ID for this media item */
@@ -51,6 +61,8 @@ export interface IMediaInfo {
   readonly isPlaylist: boolean;
   /** Number of items in the playlist, if applicable */
   readonly playlistCount?: number;
+  /** Entries inside the playlist, if applicable */
+  readonly playlistItems?: readonly IPlaylistItem[];
   /** yt-dlp extractor name (e.g. "youtube", "twitter") */
   readonly extractor: string;
   /** Upload date as ISO-8601 string, or null */
@@ -72,6 +84,33 @@ export interface IDownloadRequest {
   /** Specific yt-dlp format ID. If omitted, best quality is selected. */
   readonly formatId?: string;
   readonly audioOnly?: boolean;
+  /** Audio format when audioOnly is true (e.g. mp3, m4a, flac, wav, opus). */
+  readonly audioFormat?: 'mp3' | 'm4a' | 'flac' | 'wav' | 'opus';
+  /** Preferred container for merged video (mp4, mkv, webm). */
+  readonly containerFormat?: 'mp4' | 'mkv' | 'webm';
+  /** Embed English/Arabic subtitles if available. */
+  readonly embedSubtitles?: boolean;
+  /** Save separate .srt subtitle files alongside media. */
+  readonly saveSubtitlesFile?: boolean;
+  /** Subtitle language filter (e.g. "en.*,ar.*", "ar.*", "en.*", "all"). */
+  readonly subtitleLangs?: string;
+  /** Embed thumbnail and metadata tags into output file. */
+  readonly embedMetadata?: boolean;
+  /** Remove sponsor segments via SponsorBlock. */
+  readonly sponsorBlock?: boolean;
+  /** Split video into separate files per chapter (YouTube chapters). */
+  readonly splitChapters?: boolean;
+  /** Optional clip range (e.g. "00:10" to "01:00"). */
+  readonly clipStart?: string;
+  readonly clipEnd?: string;
+  /** Optional browser to read cookies from (chrome, edge, firefox). */
+  readonly cookiesFromBrowser?: 'chrome' | 'edge' | 'firefox';
+  /** Optional download speed cap (e.g. "2M", "500K"). */
+  readonly rateLimit?: string;
+  /** Optional proxy URL (http://, https://, socks5://). */
+  readonly proxy?: string;
+  /** Optional filename prefix (e.g. "01 - " for numbered playlists). */
+  readonly filenamePrefix?: string;
   /** Absolute path to output directory. Validated before use. */
   readonly outputDir?: string;
   /** When true, TUI is suppressed and machine-readable JSON is emitted. */

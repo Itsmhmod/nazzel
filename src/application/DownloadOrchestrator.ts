@@ -1,4 +1,5 @@
 import { AppError } from '@nazzel/domain/errors.js';
+import * as path from 'path';
 import type { IDownloadRequest, IMediaInfo, IDownloadResult } from '@nazzel/domain/types.js';
 import type { IMediaEngine } from './interfaces/IMediaEngine.js';
 import type { AppEventBus } from './AppEventBus.js';
@@ -12,6 +13,7 @@ import { validateUrl, validateFormatId, validateOutputDir } from '../shared/sani
 
 export class DownloadOrchestrator {
   private activeAnalyses = new Map<string, AbortController>();
+  private pausedIds = new Set<string>();
 
   constructor(
     private readonly eventBus: AppEventBus,
@@ -64,12 +66,21 @@ export class DownloadOrchestrator {
   }
 
   /**
-   * Cancels a queued or active download or analysis.
+   * Cancels a queued or active download or analysis (deletes partial files).
    */
   cancel(downloadId: string): void {
+    this.pausedIds.delete(downloadId);
     if (this.activeAnalyses.has(downloadId)) {
       this.activeAnalyses.get(downloadId)!.abort();
     }
+    this.queueManager.cancel(downloadId);
+  }
+
+  /**
+   * Pauses an active or queued download while preserving partial (.part) files for resumption.
+   */
+  pause(downloadId: string): void {
+    this.pausedIds.add(downloadId);
     this.queueManager.cancel(downloadId);
   }
 
@@ -83,13 +94,36 @@ export class DownloadOrchestrator {
     let activeFile: string | undefined = undefined;
     let finalOutputSeen = false;
 
-    // Validate inputs
-    validateUrl(request.url);
-    if (request.formatId) {
-      validateFormatId(request.formatId);
-    }
-    if (request.outputDir) {
-      validateOutputDir(request.outputDir);
+    // Validate inputs before starting lifecycle; emit DOWNLOAD_FAILED on invalid input so callers never hang
+    try {
+      validateUrl(request.url);
+      if (request.formatId) {
+        validateFormatId(request.formatId);
+      }
+      if (request.outputDir) {
+        validateOutputDir(request.outputDir);
+      }
+    } catch (error: any) {
+      const appError =
+        error instanceof AppError
+          ? error
+          : new AppError('CONFIG_INVALID', error?.message || 'Invalid download request', {
+              cause: error,
+            });
+      this.eventBus.emit({ type: 'DOWNLOAD_FAILED', downloadId, error: appError });
+      await this.historyManager.append({
+        id: downloadId,
+        timestamp: new Date().toISOString(),
+        url: request.url,
+        title,
+        formatId: request.formatId || 'best',
+        filePath: '',
+        duration: null,
+        fileSize: 0,
+        status: 'failed',
+        failureCode: appError.code,
+      });
+      return;
     }
 
     while (!signal.aborted) {
@@ -113,6 +147,21 @@ export class DownloadOrchestrator {
           if (done) {
             finalResult = value as IDownloadResult;
             finalOutputSeen = true;
+
+            // OUTPUT PATH CONFINEMENT CHECK
+            const targetDir = engineRequest.outputDir;
+            if (targetDir && finalResult.filePath && finalResult.filePath !== 'unknown') {
+              const resolvedTarget = path.resolve(targetDir);
+              const resolvedOutput = path.resolve(finalResult.filePath);
+
+              const rel = path.relative(resolvedTarget, resolvedOutput);
+              if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+                throw new AppError(
+                  'FS_PATH_INVALID',
+                  `Output path confinement violation: ${finalResult.filePath}`,
+                );
+              }
+            }
             break;
           }
 
@@ -133,34 +182,43 @@ export class DownloadOrchestrator {
         // Success
         this.eventBus.emit({ type: 'DOWNLOAD_COMPLETED', result: finalResult });
 
-        await this.historyManager.append({
-          id: downloadId,
-          timestamp: new Date().toISOString(),
-          url: request.url,
-          title,
-          formatId: engineRequest.formatId!,
-          filePath: finalResult.filePath,
-          duration: finalResult.duration,
-          fileSize: finalResult.fileSize,
-          status: 'completed',
-        });
-
-        return; // Exit retry loop
-      } catch (error: any) {
-        if (signal.aborted || (error && error.code === 'CANCELLED')) {
-          await this.cleanupPartialFiles(activeFile, finalOutputSeen);
-          this.eventBus.emit({ type: 'DOWNLOAD_CANCELLED', downloadId });
+        try {
           await this.historyManager.append({
             id: downloadId,
             timestamp: new Date().toISOString(),
             url: request.url,
             title,
-            formatId: request.formatId || 'best',
-            filePath: '',
-            duration: null,
-            fileSize: 0,
-            status: 'cancelled',
+            formatId: engineRequest.formatId!,
+            filePath: finalResult.filePath,
+            duration: finalResult.duration,
+            fileSize: finalResult.fileSize,
+            status: 'completed',
           });
+        } catch {
+          // Non-fatal: never mark an already-verified download as failed if history storage is full/read-only
+        }
+
+        return; // Exit retry loop
+      } catch (error: any) {
+        if (signal.aborted || (error && error.code === 'CANCELLED')) {
+          const isPaused = this.pausedIds.delete(downloadId);
+          if (!isPaused) {
+            await this.cleanupPartialFiles(activeFile, finalOutputSeen);
+          }
+          this.eventBus.emit({ type: 'DOWNLOAD_CANCELLED', downloadId });
+          if (!isPaused) {
+            await this.historyManager.append({
+              id: downloadId,
+              timestamp: new Date().toISOString(),
+              url: request.url,
+              title,
+              formatId: request.formatId || 'best',
+              filePath: '',
+              duration: null,
+              fileSize: 0,
+              status: 'cancelled',
+            });
+          }
           return;
         }
 

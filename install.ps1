@@ -51,22 +51,35 @@ try {
     $TmpChecksumsPath = Join-Path $TmpDir "SHA256SUMS"
 
     Write-Host "=> Downloading binary..."
-    curl.exe -# -L -o "$TmpExePath" "$AssetDownloadUrl"
-
-    Write-Host "=> Downloading checksums..."
-    curl.exe -sSL -o "$TmpChecksumsPath" "$ChecksumsUrl"
-
-    # 5. Verify Integrity
-    Write-Host "=> Verifying integrity..."
-    $Checksums = Get-Content -Path $TmpChecksumsPath
-    $ExpectedHashLine = $Checksums | Where-Object { $_ -match [regex]::Escape($ExactAssetName) }
-    
-    if (-not $ExpectedHashLine) {
-        Write-Error "Checksum for $ExactAssetName not found in SHA256SUMS."
+    curl.exe --fail --proto '=https' --tlsv1.2 -# -L -o "$TmpExePath" "$AssetDownloadUrl"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Failed to download binary from $AssetDownloadUrl"
         exit 1
     }
 
-    $ExpectedHash = ($ExpectedHashLine -split '\s+')[0].Trim().ToUpper()
+    Write-Host "=> Downloading checksums..."
+    curl.exe --fail --proto '=https' --tlsv1.2 -sSL -o "$TmpChecksumsPath" "$ChecksumsUrl"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Failed to download SHA256SUMS from $ChecksumsUrl"
+        exit 1
+    }
+
+    # 5. Verify Integrity (fail-closed)
+    Write-Host "=> Verifying integrity..."
+    $Checksums = Get-Content -Path $TmpChecksumsPath
+    $ExactPattern = "^[0-9a-fA-F]{64}\s+\*?" + [regex]::Escape($ExactAssetName) + "$"
+    $ExpectedHashLine = $Checksums | Where-Object { $_.Trim() -match $ExactPattern } | Select-Object -First 1
+
+    if (-not $ExpectedHashLine) {
+        Write-Error "Checksum for $ExactAssetName not found or malformed in SHA256SUMS."
+        exit 1
+    }
+
+    $ExpectedHash = ($ExpectedHashLine.Trim() -split '\s+')[0].Trim().ToUpper()
+    if ($ExpectedHash -notmatch '^[A-F0-9]{64}$') {
+        Write-Error "Malformed SHA-256 hash in SHA256SUMS."
+        exit 1
+    }
     $ActualHash = (Get-FileHash -Path $TmpExePath -Algorithm SHA256).Hash.ToUpper()
 
     if ($ExpectedHash -ne $ActualHash) {
@@ -85,11 +98,15 @@ try {
     # Atomic replace (overwrite)
     Move-Item -Path $TmpExePath -Destination $FinalExePath -Force
 
-    # 7. Check PATH
+    # 7. Check PATH (cleanly without empty/duplicate entries)
     $UserPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-    if ($UserPath -split ';' -notcontains $InstallDir) {
+    $PathEntries = @()
+    if ($UserPath) {
+        $PathEntries = $UserPath -split ';' | Where-Object { $_ -and $_.Trim() -ne '' }
+    }
+    if ($PathEntries -notcontains $InstallDir) {
         Write-Host "=> Adding $InstallDir to User PATH..."
-        $NewPath = "$UserPath;$InstallDir"
+        $NewPath = ($PathEntries + $InstallDir) -join ';'
         [Environment]::SetEnvironmentVariable("PATH", $NewPath, "User")
         $env:PATH = "$env:PATH;$InstallDir"
     }

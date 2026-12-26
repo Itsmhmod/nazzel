@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Mocked } from 'vitest';
 import { YtDlpEngine } from '@nazzel/infrastructure/ytdlp/YtDlpEngine.js';
+import { YtDlpOutputParser } from '@nazzel/infrastructure/ytdlp/YtDlpOutputParser.js';
 import type { IProcessRunner } from '@nazzel/application/interfaces/IProcessRunner.js';
 
 describe('YtDlpEngine', () => {
@@ -74,6 +75,101 @@ describe('YtDlpEngine', () => {
           args: expect.arrayContaining(['--js-runtimes', 'deno:/path/to/deno']),
         }),
       );
+    });
+
+    it('auto-detects playlist URLs and parses playlistItems with --flat-playlist', async () => {
+      runner.run.mockResolvedValueOnce({
+        exitCode: 0,
+        stdout: JSON.stringify({
+          _type: 'playlist',
+          id: 'PL123',
+          title: 'My Awesome Playlist',
+          extractor: 'youtube:tab',
+          uploader: 'Channel One',
+          entries: [
+            { id: 'vid1', title: 'First Video', duration: 120, url: 'vid1' },
+            {
+              id: 'vid2',
+              title: 'Second Video',
+              duration: 240,
+              webpage_url: 'https://www.youtube.com/watch?v=vid2',
+            },
+          ],
+        }),
+        stderr: '',
+      });
+
+      const info = await engine.analyze('https://www.youtube.com/playlist?list=PL123');
+
+      expect(runner.run).toHaveBeenCalledWith(
+        expect.objectContaining({
+          args: expect.arrayContaining(['--flat-playlist', '--dump-single-json']),
+        }),
+      );
+      expect(info.isPlaylist).toBe(true);
+      expect(info.playlistCount).toBe(2);
+      expect(info.playlistItems).toHaveLength(2);
+      expect(info.playlistItems?.[0]?.url).toBe('https://www.youtube.com/watch?v=vid1');
+      expect(info.playlistItems?.[1]?.title).toBe('Second Video');
+    });
+  });
+
+  describe('Child Argv Safety', () => {
+    it('passes options securely and protects against URL option injection', async () => {
+      async function* emptyGenerator() {}
+      runner.spawn.mockReturnValueOnce(emptyGenerator() as any);
+
+      // Call download with a malicious URL starting with a dash
+      const request = { url: '-malicious-option', outputDir: '/out' };
+      const generator = engine.download(request, 'dl-1');
+      await generator.next().catch(() => {}); // advance to spawn
+
+      expect(runner.spawn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          bin: 'yt-dlp',
+          args: expect.arrayContaining(['--', '-malicious-option']),
+        }),
+      );
+
+      // Verify the exact shape of args around the URL
+      const callArgs = runner.spawn.mock.calls[0]![0].args;
+      const doubleDashIndex = callArgs.indexOf('--');
+      expect(doubleDashIndex).toBeGreaterThan(-1);
+
+      // The URL MUST be exactly after the double dash
+      expect(callArgs[doubleDashIndex + 1]).toBe('-malicious-option');
+
+      // Options like -f should be BEFORE the double dash
+      const formatFlagIndex = callArgs.indexOf('-f');
+      expect(formatFlagIndex).toBeLessThan(doubleDashIndex);
+    });
+  });
+
+  describe('Progress & Post-Move Filepath Parsing', () => {
+    it('parses Windows NAZZEL_PROGRESS lines with backslashes and NA values', () => {
+      const parser = new YtDlpOutputParser();
+      const line =
+        'NAZZEL_PROGRESS| 42.5%| 3.45MiB/s|12|5242880|NA|12345678|NA|NA|G:\\Downloads\\Course\\01 - Intro [abc].mp4';
+      const p = parser.parseProgressLine(line, 'dl-1');
+      expect(p).not.toBeNull();
+      expect(p?.percent).toBe(42.5);
+      expect(p?.speed).toBe('3.45MiB/s');
+      expect(p?.eta).toBe(12);
+      expect(p?.downloaded).toBe(5242880);
+      expect(p?.total).toBe(12345678);
+      expect((p as any).activeFile).toBe('G:\\Downloads\\Course\\01 - Intro [abc].mp4');
+    });
+
+    it('parses NAZZEL_POST merging phase and NAZZEL_FILEPATH final moved path', () => {
+      const parser = new YtDlpOutputParser();
+      const post = parser.parseProgressLine('NAZZEL_POST|Merger|started', 'dl-1');
+      expect(post?.phase).toBe('merging');
+      expect(post?.percent).toBe(99);
+
+      const moved = parser.parseFinalFilePath(
+        'NAZZEL_FILEPATH|G:\\Downloads\\My Video [jNQXAC9IVRw].mp4',
+      );
+      expect(moved).toBe('G:\\Downloads\\My Video [jNQXAC9IVRw].mp4');
     });
   });
 });

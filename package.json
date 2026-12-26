@@ -43,6 +43,9 @@
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
     "dev": "tsx src/cli/index.ts",
+    "ui": "node dist/cli/index.js ui",
+    "desktop": "electron electron/main.cjs",
+    "desktop:pack": "npm run build && npx --yes electron-builder --config electron-builder.yml",
     "clean": "rimraf dist"
   },
   "dependencies": {
@@ -62,6 +65,7 @@
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "@vitest/coverage-v8": "^2.1.0",
+    "electron": "^45.8.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.0.0",
     "eslint-plugin-import": "^2.31.0",

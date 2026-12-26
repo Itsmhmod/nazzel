@@ -130,8 +130,8 @@ export function sanitizeFilename(title: string): string {
 // Format ID validation
 // ---------------------------------------------------------------------------
 
-/** yt-dlp format IDs are alphanumeric with some operators (+, /, [, ], etc.) */
-const FORMAT_ID_PATTERN = /^[\w+/[\](),.@-]{1,100}$/;
+/** yt-dlp format selectors (e.g. "bestvideo[height<=1080]+bestaudio/best[height<=1080]") */
+const FORMAT_ID_PATTERN = /^[\w+/[\](),.@<>=!?:~-]{1,160}$/;
 
 /**
  * Validate a yt-dlp format ID before passing it as a CLI argument.
@@ -147,7 +147,7 @@ export function validateFormatId(input: unknown): string {
 
   const trimmed = input.trim();
 
-  if (!FORMAT_ID_PATTERN.test(trimmed)) {
+  if (trimmed.startsWith('-') || !FORMAT_ID_PATTERN.test(trimmed)) {
     throw new AppError('FORMAT_UNAVAILABLE', `Invalid format ID: "${trimmed}"`);
   }
 

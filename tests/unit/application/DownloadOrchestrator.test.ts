@@ -26,7 +26,7 @@ describe('DownloadOrchestrator', () => {
 
   const sampleResult: IDownloadResult = {
     downloadId: 'dl-1',
-    filePath: '/tmp/vid.mp4',
+    filePath: '/out/vid.mp4',
     fileSize: 1024,
     duration: 100,
     verified: true,
@@ -64,14 +64,12 @@ describe('DownloadOrchestrator', () => {
     } as any;
 
     mockConfigManager = {
-      get: vi
-        .fn()
-        .mockReturnValue({
-          preferredFormat: 'best',
-          outputDir: '/out',
-          maxRetries: 3,
-          retryBackoffMs: 1,
-        }),
+      get: vi.fn().mockReturnValue({
+        preferredFormat: 'best',
+        outputDir: '/out',
+        maxRetries: 3,
+        retryBackoffMs: 1,
+      }),
       load: vi.fn(),
       save: vi.fn(),
     } as any;
@@ -272,5 +270,73 @@ describe('DownloadOrchestrator', () => {
     expect(mockFileSystem.delete).toHaveBeenCalledWith('/tmp/active.mp4');
     expect(mockFileSystem.delete).toHaveBeenCalledWith('/tmp/active.mp4.part');
     expect(mockFileSystem.delete).toHaveBeenCalledWith('/tmp/active.mp4.ytdl');
+  });
+
+  describe('Output Path Confinement', () => {
+    it('rejects path traversal and absolute paths in final output', async () => {
+      const orchestrator2 = new DownloadOrchestrator(
+        eventBus,
+        mockMediaEngine,
+        queueManager,
+        recoveryManager,
+        mockHistoryManager,
+        mockConfigManager,
+        mockDependencyManager,
+        mockFileSystem,
+      );
+
+      const events: any[] = [];
+      eventBus.subscribe((e) => events.push(e));
+
+      // We test various confinement tricks that yt-dlp might output
+      const maliciousPaths = [
+        '../traversal.mp4',
+        '..\\traversal.mp4',
+        '/etc/passwd',
+        'C:\\Windows\\System32\\cmd.exe',
+        '\\\\UNC\\Share\\file.mp4',
+        '/safe/dir-evil/file.mp4', // Sibling-prefix attack
+        '\\safe\\dir-evil\\file.mp4', // Sibling-prefix attack Windows
+      ];
+
+      for (const badPath of maliciousPaths) {
+        async function* mockGen() {
+          return {
+            downloadId: 'test-dl',
+            filePath: badPath,
+            fileSize: 100,
+            duration: null,
+            verified: true,
+            completedAt: new Date().toISOString(),
+          };
+        }
+        mockMediaEngine.download.mockReturnValueOnce(mockGen() as any);
+
+        orchestrator2.download({ url: 'https://test', outputDir: '/safe/dir' }, 'dl-1');
+        await delay(10);
+
+        // Assert we get a DOWNLOAD_FAILED with FS_PATH_INVALID
+        const lastEvent = events[events.length - 1];
+        expect(lastEvent.type).toBe('DOWNLOAD_FAILED');
+        if (lastEvent.type === 'DOWNLOAD_FAILED') {
+          expect(lastEvent.error.code).toBe('FS_PATH_INVALID');
+          expect(lastEvent.error.message).toMatch(/Output path confinement violation/);
+        }
+      }
+    });
+
+    it('emits DOWNLOAD_FAILED when request inputs fail validation', async () => {
+      const events: any[] = [];
+      eventBus.subscribe((e) => events.push(e));
+
+      orchestrator.download({ url: 'not-a-valid-url' }, 'dl-invalid-url');
+      await delay(10);
+
+      const failedEvent = events.find(
+        (e) => e.type === 'DOWNLOAD_FAILED' && e.downloadId === 'dl-invalid-url',
+      );
+      expect(failedEvent).toBeDefined();
+      expect(failedEvent.error.code).toBe('CONFIG_INVALID');
+    });
   });
 });

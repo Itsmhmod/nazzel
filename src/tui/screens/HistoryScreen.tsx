@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Text, useInput } from 'ink';
+import clipboardy from 'clipboardy';
 import { theme } from '../theme.js';
 import { KeyHint } from '../components/ui/KeyHint.js';
 import { Layout } from '../components/ui/Layout.js';
@@ -10,22 +11,21 @@ import type { IHistoryEntry } from '../../domain/types.js';
 export interface HistoryScreenProps {
   historyManager: IHistoryManager;
   onClose: () => void;
+  onRedownload?: (url: string) => void;
 }
 
-export function HistoryScreen({ historyManager, onClose }: HistoryScreenProps) {
+export function HistoryScreen({ historyManager, onClose, onRedownload }: HistoryScreenProps) {
   const [records, setRecords] = useState<IHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
   const { columns, rows } = useTerminalSize();
-
-  // For scrolling
-  const [offset, setOffset] = useState(0);
 
   useEffect(() => {
     historyManager
       .readAll()
       .then((data) => {
-        // Sort newest first
         const sorted = data.sort(
           (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
         );
@@ -38,76 +38,68 @@ export function HistoryScreen({ historyManager, onClose }: HistoryScreenProps) {
       });
   }, [historyManager]);
 
-  const pageSize = Math.max(5, rows - 10);
-  const maxOffset = Math.max(0, records.length - pageSize);
+  const pageSize = Math.max(5, Math.min(12, rows - 10));
 
   useInput((input, key) => {
     if (key.escape || input === 'q' || input === 'h') {
       onClose();
     } else if (key.upArrow || input === 'k') {
-      setOffset((prev) => Math.max(0, prev - 1));
+      setSelectedIndex((prev) => Math.max(0, prev - 1));
+      setToast(null);
     } else if (key.downArrow || input === 'j') {
-      setOffset((prev) => Math.min(maxOffset, prev + 1));
-    } else if (key.pageDown) {
-      setOffset((prev) => Math.min(maxOffset, prev + pageSize));
-    } else if (key.pageUp) {
-      setOffset((prev) => Math.max(0, prev - pageSize));
+      setSelectedIndex((prev) => Math.min(Math.max(0, records.length - 1), prev + 1));
+      setToast(null);
+    } else if (key.return && records[selectedIndex]?.url && onRedownload) {
+      onRedownload(records[selectedIndex]!.url);
+    } else if (input === 'c' && records[selectedIndex]?.url) {
+      try {
+        clipboardy.writeSync(records[selectedIndex]!.url);
+        setToast('URL copied to clipboard.');
+      } catch {
+        setToast('Could not access clipboard.');
+      }
     }
   });
 
+  const offset = Math.max(
+    0,
+    Math.min(selectedIndex - Math.floor(pageSize / 2), Math.max(0, records.length - pageSize)),
+  );
   const visibleRecords = records.slice(offset, offset + pageSize);
 
   return (
     <Layout
       title="HISTORY"
-      subtitle="Past Downloads"
+      subtitle={`${records.length} Downloads`}
       footer={
         <KeyHint
           keys={[
-            { key: '↑/↓', label: 'Scroll' },
-            { key: 'Esc/q', label: 'Close' },
+            { key: 'Up/Down', label: 'Select' },
+            ...(onRedownload ? [{ key: 'Enter', label: 'Re-download' }] : []),
+            { key: 'c', label: 'Copy URL' },
+            { key: 'q', label: 'Back' },
           ]}
         />
       }
     >
-      <Box flexDirection="column" paddingX={2} marginY={1}>
-        <Box marginBottom={1} justifyContent="space-between">
-          <Text color={theme.primary} bold>
-            Download History
-          </Text>
-          <Text color={theme.muted}>
-            {records.length > 0
-              ? `${offset + 1}-${Math.min(offset + pageSize, records.length)} of ${records.length}`
-              : ''}
-          </Text>
-        </Box>
-
-        {loading && (
-          <Box paddingY={1}>
-            <Text color={theme.info}>Loading history...</Text>
+      <Box flexDirection="column" marginY={1}>
+        {toast && (
+          <Box marginBottom={1}>
+            <Text color={theme.success}>{toast}</Text>
           </Box>
         )}
 
-        {error && (
-          <Box paddingY={1}>
-            <Text color={theme.error}>Error: {error}</Text>
-          </Box>
-        )}
-
+        {loading && <Text color={theme.info}>Loading history...</Text>}
+        {error && <Text color={theme.error}>Error: {error}</Text>}
         {!loading && !error && records.length === 0 && (
-          <Box paddingY={1}>
-            <Text color={theme.muted}>No downloads found in history.</Text>
-          </Box>
+          <Text color={theme.muted}>No downloads yet.</Text>
         )}
 
         {!loading && !error && records.length > 0 && (
           <Box flexDirection="column">
-            <Box marginBottom={1}>
-              <Text bold color={theme.muted}>
-                {'DATE'.padEnd(12)} {'STATUS'.padEnd(10)} {'TITLE'}
-              </Text>
-            </Box>
             {visibleRecords.map((r, i) => {
+              const absIdx = offset + i;
+              const isSelected = absIdx === selectedIndex;
               const dateStr = new Date(r.timestamp).toLocaleDateString();
               const statusColor =
                 r.status === 'completed'
@@ -115,20 +107,31 @@ export function HistoryScreen({ historyManager, onClose }: HistoryScreenProps) {
                   : r.status === 'failed'
                     ? theme.error
                     : theme.warning;
+              const statusTag =
+                r.status === 'completed' ? '[DONE]' : r.status === 'failed' ? '[FAIL]' : '[STOP]';
 
-              // Truncate title
-              const titleWidth = Math.max(10, columns - 32);
-              let titleStr = r.title || r.url || 'Unknown';
+              const titleWidth = Math.max(14, Math.min(48, columns - 32));
+              let titleStr =
+                r.title && r.title !== 'Metadata Resolution Pending' ? r.title : r.url || 'Unknown';
               if (titleStr.length > titleWidth) {
                 titleStr = titleStr.slice(0, titleWidth - 3) + '...';
               }
 
               return (
-                <Box key={r.id || i} marginBottom={1}>
-                  <Text>
-                    <Text color={theme.muted}>{dateStr.padEnd(12)} </Text>
-                    <Text color={statusColor}>{r.status.padEnd(10)} </Text>
-                    <Text color={theme.text}>{titleStr}</Text>
+                <Box key={r.id || absIdx}>
+                  <Text color={isSelected ? theme.primary : theme.muted} bold={isSelected}>
+                    {isSelected ? '> ' : '  '}
+                  </Text>
+                  <Box width={7}>
+                    <Text color={statusColor} bold>
+                      {statusTag}
+                    </Text>
+                  </Box>
+                  <Box width={12}>
+                    <Text color={theme.muted}>{dateStr}</Text>
+                  </Box>
+                  <Text color={isSelected ? theme.text : theme.muted} bold={isSelected}>
+                    {titleStr}
                   </Text>
                 </Box>
               );

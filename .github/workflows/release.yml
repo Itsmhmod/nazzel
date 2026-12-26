@@ -32,6 +32,10 @@ jobs:
             echo "Tag base version ($BASE_VERSION) does not match package.json version ($PKG_VERSION)"
             exit 1
           fi
+          if ! grep -q "NAZZEL_VERSION = '$PKG_VERSION'" src/shared/version.ts; then
+            echo "src/shared/version.ts does not match package.json version ($PKG_VERSION)"
+            exit 1
+          fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
   build-sea:
@@ -95,33 +99,46 @@ jobs:
           npm run build
           npm run bundle
 
-      - name: Download Node.js for SEA (v${{ env.NODE_SEA_VERSION }})
+      - name: Download & Verify Node.js for SEA (v${{ env.NODE_SEA_VERSION }})
         shell: bash
         run: |
+          set -euo pipefail
           NODE_VERSION=${{ env.NODE_SEA_VERSION }}
           OS=${{ matrix.os }}
           ARCH=${{ matrix.arch }}
-          
+
           if [ "$OS" == "windows" ]; then
             FILE_NAME="node-v${NODE_VERSION}-win-${ARCH}.zip"
-            URL="https://nodejs.org/dist/v${NODE_VERSION}/${FILE_NAME}"
-            curl -LO $URL
-            unzip -q $FILE_NAME
-            NODE_EXE="$(pwd)/node-v${NODE_VERSION}-win-${ARCH}/node.exe"
           elif [ "$OS" == "darwin" ]; then
             FILE_NAME="node-v${NODE_VERSION}-darwin-${ARCH}.tar.gz"
-            URL="https://nodejs.org/dist/v${NODE_VERSION}/${FILE_NAME}"
-            curl -LO $URL
-            tar -xzf $FILE_NAME
-            NODE_EXE="$(pwd)/node-v${NODE_VERSION}-darwin-${ARCH}/bin/node"
           elif [ "$OS" == "linux" ]; then
             FILE_NAME="node-v${NODE_VERSION}-linux-${ARCH}.tar.gz"
-            URL="https://nodejs.org/dist/v${NODE_VERSION}/${FILE_NAME}"
-            curl -LO $URL
-            tar -xzf $FILE_NAME
+          fi
+
+          URL="https://nodejs.org/dist/v${NODE_VERSION}/${FILE_NAME}"
+          SHASUMS_URL="https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt"
+
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$FILE_NAME" "$URL"
+          curl -fsSL --proto '=https' --tlsv1.2 -o SHASUMS256.txt "$SHASUMS_URL"
+
+          grep -E "^[0-9a-fA-F]{64}[[:space:]]+${FILE_NAME}$" SHASUMS256.txt > "${FILE_NAME}.sha256"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum -c "${FILE_NAME}.sha256"
+          else
+            shasum -a 256 -c "${FILE_NAME}.sha256"
+          fi
+
+          if [ "$OS" == "windows" ]; then
+            unzip -q "$FILE_NAME"
+            NODE_EXE="$(pwd)/node-v${NODE_VERSION}-win-${ARCH}/node.exe"
+          elif [ "$OS" == "darwin" ]; then
+            tar -xzf "$FILE_NAME"
+            NODE_EXE="$(pwd)/node-v${NODE_VERSION}-darwin-${ARCH}/bin/node"
+          elif [ "$OS" == "linux" ]; then
+            tar -xzf "$FILE_NAME"
             NODE_EXE="$(pwd)/node-v${NODE_VERSION}-linux-${ARCH}/bin/node"
           fi
-          
+
           echo "NODE_EXE=$NODE_EXE" >> $GITHUB_ENV
 
       - name: Generate SEA Config

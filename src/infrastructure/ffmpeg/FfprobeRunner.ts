@@ -3,19 +3,22 @@ import type { IProbeResult } from '@nazzel/domain/types.js';
 import type { IFfprobeRunner } from '@nazzel/application/interfaces/IFfprobeRunner.js';
 import type { IProcessRunner } from '@nazzel/application/interfaces/IProcessRunner.js';
 
+type BinResolver = string | null | (() => Promise<string | null>);
+
 export class FfprobeRunner implements IFfprobeRunner {
   constructor(
     private readonly runner: IProcessRunner,
-    private readonly ffprobeBin: string
+    private readonly ffprobeBin: BinResolver,
   ) {}
 
   async probe(filePath: string, signal?: AbortSignal): Promise<IProbeResult> {
-    if (!this.ffprobeBin || this.ffprobeBin.trim() === '' || this.ffprobeBin === '.') {
+    const ffprobeBin = typeof this.ffprobeBin === 'function' ? await this.ffprobeBin() : this.ffprobeBin;
+    if (!ffprobeBin || ffprobeBin.trim() === '' || ffprobeBin === '.') {
       throw new AppError('DEPENDENCY_MISSING', 'ffprobe executable path is missing or invalid. Run `nazzel doctor` to repair.');
     }
 
     const processArgs: any = {
-      bin: this.ffprobeBin,
+      bin: ffprobeBin,
       args: [
         '-v', 'quiet',
         '-print_format', 'json',

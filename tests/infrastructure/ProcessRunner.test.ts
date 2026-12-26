@@ -8,17 +8,23 @@ vi.mock('execa', () => ({
 describe('ProcessRunner', () => {
   it('throws explicitly when bin is empty string', async () => {
     const runner = new ProcessRunner();
-    await expect(runner.run({ bin: '', args: [] })).rejects.toThrow('Executable path is missing or invalid');
+    await expect(runner.run({ bin: '', args: [] })).rejects.toThrow(
+      'Executable path is missing or invalid',
+    );
   });
 
   it('throws explicitly when bin is dot', async () => {
     const runner = new ProcessRunner();
-    await expect(runner.run({ bin: '.', args: [] })).rejects.toThrow('Executable path is missing or invalid');
+    await expect(runner.run({ bin: '.', args: [] })).rejects.toThrow(
+      'Executable path is missing or invalid',
+    );
   });
 
   it('throws explicitly when bin is whitespace', async () => {
     const runner = new ProcessRunner();
-    await expect(runner.run({ bin: '   ', args: [] })).rejects.toThrow('Executable path is missing or invalid');
+    await expect(runner.run({ bin: '   ', args: [] })).rejects.toThrow(
+      'Executable path is missing or invalid',
+    );
   });
 
   it('does not throw for valid bin', async () => {
@@ -27,7 +33,7 @@ describe('ProcessRunner', () => {
     vi.mocked(execa).mockReturnValue({
       exitCode: 0,
       stdout: 'ok',
-      stderr: ''
+      stderr: '',
     } as any);
 
     const res = await runner.run({ bin: 'valid-bin', args: [] });

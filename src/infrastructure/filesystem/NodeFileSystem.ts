@@ -41,9 +41,15 @@ export class NodeFileSystem implements IFileSystem {
       await fs.rename(sourcePath, targetPath);
     } catch (error: any) {
       if (error.code === 'EXDEV') {
-        // Cross-device link not permitted, must copy and then delete
-        await fs.copyFile(sourcePath, targetPath);
-        await fs.unlink(sourcePath);
+        // Cross-device link not permitted, must copy (supporting files and directories) and then delete
+        const stats = await fs.stat(sourcePath);
+        if (stats.isDirectory()) {
+          await fs.cp(sourcePath, targetPath, { recursive: true });
+          await fs.rm(sourcePath, { recursive: true, force: true });
+        } else {
+          await fs.copyFile(sourcePath, targetPath);
+          await fs.unlink(sourcePath);
+        }
       } else {
         throw AppError.from('FS_WRITE_FAILED', error, { sourcePath, targetPath, action: 'move' });
       }

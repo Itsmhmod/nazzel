@@ -1,18 +1,20 @@
 /**
  * @fileoverview Theme tokens for the Nazzel TUI.
  *
- * Provides a centralized set of semantic colors for Ink components.
+ * Modern high-contrast cyber-clean palette for Ink terminal components.
  */
 
 export const theme = {
-  primary: '#00D1FF', // Cyan / Blue branding
-  success: '#10B981', // Green
-  error: '#EF4444', // Red
-  warning: '#F59E0B', // Yellow
-  info: '#3B82F6', // Blue
-  muted: '#6B7280', // Gray for hints and empty states
-  text: '#F3F4F6', // Default bright text
-  highlight: '#FCD34D', // Highlighted selections
-  bgDark: '#111827', // Dark background if needed
-  bgLight: '#1F2937', // Lighter background
+  primary: '#22D3EE', // Electric Cyan branding
+  accent: '#A78BFA', // Soft Neon Violet accent
+  success: '#34D399', // Emerald green
+  error: '#FB7185', // Rose red
+  warning: '#FBBF24', // Warm Amber
+  info: '#60A5FA', // Sky Blue
+  muted: '#94A3B8', // Crisp Slate for secondary text
+  borderDim: '#475569', // Subtle divider/frame color
+  text: '#F8FAFC', // Bright Snow white
+  highlight: '#FDE047', // Vibrant Yellow highlight
+  bgDark: '#0F172A', // Deep Slate dark
+  bgLight: '#334155', // Subtle track/pill gray
 } as const;

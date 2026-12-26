@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { LifecycleManager } from '../../application/LifecycleManager.js';
+import { createCompositionRoot } from '../CompositionRoot.js';
 
 export function uninstallCommand(): Command {
   const cmd = new Command('uninstall');
@@ -8,9 +8,10 @@ export function uninstallCommand(): Command {
   cmd.option('--purge-data', 'Purge all application data, history, configuration, and logs');
 
   cmd.action(async (options) => {
-    const lifecycle = new LifecycleManager();
-
     try {
+      const root = await createCompositionRoot();
+      const lifecycle = root.lifecycleManager;
+
       process.stdout.write(`Starting uninstall...\n`);
       if (options.purgeData) {
         process.stdout.write(

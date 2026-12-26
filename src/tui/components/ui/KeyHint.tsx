@@ -8,16 +8,13 @@ export interface KeyHintProps {
 
 export function KeyHint({ keys }: KeyHintProps) {
   return (
-    <Box marginTop={1}>
+    <Box flexWrap="wrap">
       {keys.map((k, idx) => (
         <Box key={idx} marginRight={2}>
-          <Text color={theme.muted}>
-            [
-            <Text color={theme.text} bold>
-              {k.key}
-            </Text>
-            ] {k.label}
+          <Text color={theme.primary} bold>
+            {k.key}
           </Text>
+          <Text color={theme.muted}> {k.label}</Text>
         </Box>
       ))}
     </Box>

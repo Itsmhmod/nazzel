@@ -34,6 +34,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Format Check
+        run: npm run format:check
+
+      - name: Build Source
+        run: npm run build
+
       - name: Unit Tests
         run: npm run test:unit
 
@@ -42,9 +48,6 @@ jobs:
 
       - name: Integration Tests
         run: npm run test:int
-
-      - name: Build Source
-        run: npm run build
 
       - name: Bundle Build
         run: npm run bundle

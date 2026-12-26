@@ -15,15 +15,18 @@ export function TextInput({
   onChange,
   onSubmit,
   placeholder = 'Type here...',
-  width = 50,
+  width = 56,
 }: TextInputProps) {
-  const [cursorOffset, setCursorOffset] = useState(0); // Offset from the right end (0 = end)
+  const [cursorOffset, setCursorOffset] = useState(0);
 
   useInput((input, key) => {
     if (key.return) {
       if (onSubmit) {
         onSubmit(value);
       }
+    } else if (key.ctrl && input === 'u') {
+      onChange('');
+      setCursorOffset(0);
     } else if (key.backspace || key.delete) {
       if (value.length > 0 && cursorOffset < value.length) {
         const newValue =
@@ -39,7 +42,7 @@ export function TextInput({
       setCursorOffset(value.length);
     } else if (key.ctrl && input === 'e') {
       setCursorOffset(0);
-    } else if (input && !key.ctrl && !key.meta && !key.upArrow && !key.downArrow) {
+    } else if (input && !key.ctrl && !key.meta && !key.upArrow && !key.downArrow && !key.tab) {
       const newValue =
         value.slice(0, value.length - cursorOffset) +
         input +
@@ -49,21 +52,27 @@ export function TextInput({
   });
 
   const isPlaceholder = value.length === 0;
-
-  // Render logic to support cursor
   const cursorIndex = value.length - cursorOffset;
   const beforeCursor = value.slice(0, cursorIndex);
   const atCursor = value.slice(cursorIndex, cursorIndex + 1) || ' ';
   const afterCursor = value.slice(cursorIndex + 1);
 
   return (
-    <Box borderStyle="single" borderColor={theme.muted} paddingX={1} width={width}>
+    <Box
+      borderStyle="round"
+      borderColor={isPlaceholder ? theme.borderDim : theme.primary}
+      paddingX={1}
+      width={width}
+    >
+      <Text color={theme.primary} bold>
+        {'> '}
+      </Text>
       {isPlaceholder ? (
-        <Text color={theme.bgLight}>{placeholder}</Text>
+        <Text color={theme.muted}>{placeholder}</Text>
       ) : (
-        <Text>
+        <Text color={theme.text} wrap="truncate-start">
           {beforeCursor}
-          <Text backgroundColor={theme.text} color={theme.bgDark}>
+          <Text backgroundColor={theme.primary} color={theme.bgDark}>
             {atCursor}
           </Text>
           {afterCursor}

@@ -72,3 +72,10 @@ flowchart TD
 
 ## 5. Conclusion
 The codebase is structured exceptionally well. Boundaries exist, and execution defaults are secure (e.g., `shell: false`). The primary production-hardening requirements revolve around supply-chain robustness (signatures, rate-limit bypassing, strict dependency manifest), download engine stream safety, and making the lifecycle state machine bulletproof against crashes.
+
+## 6. Errata
+- The lint check cannot be considered fully PASS if warnings or errors remain (e.g., unused variables or formatting).
+- Existing integration tests are NOT full real-world E2E lifecycle tests, as they do not run the final compiled SEA binaries against the live network.
+- Unit/integration/TUI tests merely validate application logic locally. Real release lifecycle E2E requires actual network artifact replacement and process verification.
+- GitHub API rate limiting (403) is an operational reliability issue and architectural limitation (reliance on unauthenticated endpoints), not a direct security vulnerability.
+- The `https.get` native crash in Node 26 SEA on Windows was specific to the historical `v0.1.1-test4` artifact and was mitigated in `v0.1.1-test6` by adopting `fetch`. This was an engine-level bug rather than a Nazzel implementation logic flaw.

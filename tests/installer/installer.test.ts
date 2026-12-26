@@ -24,13 +24,14 @@ describe('Installer Scripts Static Analysis', () => {
     expect(content).toContain('aarch64|arm64)');
   });
 
-  it('install.sh enforces integrity verification via SHA256SUMS', () => {
+  it('install.sh enforces fail-closed integrity verification via SHA256SUMS over HTTPS', () => {
     const scriptPath = path.join(rootDir, 'install.sh');
     const content = fs.readFileSync(scriptPath, 'utf8');
 
-    expect(content).toContain('curl -sSL -o SHA256SUMS');
+    expect(content).toContain("curl -sSL --fail --proto '=https' --tlsv1.2 -o SHA256SUMS");
     expect(content).toMatch(/shasum -a 256 -c|sha256sum -c/);
     expect(content).toContain('Checksum mismatch!');
+    expect(content).not.toContain('Skipping integrity verification');
   });
 
   it('install.ps1 contains required platform and architecture detection', () => {
@@ -42,10 +43,11 @@ describe('Installer Scripts Static Analysis', () => {
     expect(content).toContain('ARM64');
   });
 
-  it('install.ps1 enforces integrity verification via SHA256SUMS', () => {
+  it('install.ps1 enforces fail-closed integrity verification via SHA256SUMS over HTTPS', () => {
     const scriptPath = path.join(rootDir, 'install.ps1');
     const content = fs.readFileSync(scriptPath, 'utf8');
 
+    expect(content).toContain("--fail --proto '=https' --tlsv1.2");
     expect(content).toContain('Get-FileHash -Path $TmpExePath -Algorithm SHA256');
     expect(content).toContain('Checksum mismatch!');
   });

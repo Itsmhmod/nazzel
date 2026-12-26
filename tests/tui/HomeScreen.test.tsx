@@ -3,6 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from 'ink-testing-library';
 import { HomeScreen } from '../../src/tui/screens/HomeScreen.js';
 
+vi.mock('clipboardy', () => ({
+  default: {
+    read: vi.fn().mockResolvedValue(''),
+  },
+}));
+
 vi.mock('ink', async () => {
   const actual: any = await vi.importActual('ink');
   return {

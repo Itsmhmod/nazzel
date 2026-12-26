@@ -46,7 +46,7 @@ echo "=> Detecting latest stable release for $PLATFORM-$TARGET_ARCH..."
 
 # 2. Resolve Latest Release
 LATEST_RELEASE_URL="https://api.github.com/repos/${REPO}/releases/latest"
-RELEASE_JSON=$(curl -s "$LATEST_RELEASE_URL")
+RELEASE_JSON=$(curl -fsSL --proto '=https' --tlsv1.2 "$LATEST_RELEASE_URL")
 
 if ! echo "$RELEASE_JSON" | grep -q '"tag_name":'; then
     echo "Error: Could not fetch latest release. Rate limit or network issue?"
@@ -72,30 +72,31 @@ cd "$TMP_DIR"
 
 # 4. Download Binary and Checksums
 echo "=> Downloading binary..."
-curl -# -L -o "$EXACT_ASSET_NAME" "$ASSET_DOWNLOAD_URL"
+curl --fail --proto '=https' --tlsv1.2 -# -L -o "$EXACT_ASSET_NAME" "$ASSET_DOWNLOAD_URL"
 
 echo "=> Downloading checksums..."
-curl -sSL -o SHA256SUMS "$CHECKSUMS_URL"
+curl -sSL --fail --proto '=https' --tlsv1.2 -o SHA256SUMS "$CHECKSUMS_URL"
 
-# 5. Verify Integrity
+# 5. Verify Integrity (fail-closed)
 echo "=> Verifying integrity..."
-if ! grep "$EXACT_ASSET_NAME" SHA256SUMS > "${EXACT_ASSET_NAME}.sha256"; then
-    echo "Error: Checksum for $EXACT_ASSET_NAME not found in SHA256SUMS."
+if ! grep -E "^[0-9a-fA-F]{64}[[:space:]]+\*?${EXACT_ASSET_NAME}$" SHA256SUMS > "${EXACT_ASSET_NAME}.sha256"; then
+    echo "Error: Checksum for $EXACT_ASSET_NAME not found in SHA256SUMS." >&2
     exit 1
 fi
 
-if type shasum >/dev/null 2>&1; then
+if command -v shasum >/dev/null 2>&1; then
     if ! shasum -a 256 -c "${EXACT_ASSET_NAME}.sha256"; then
-        echo "Error: Checksum mismatch! Download may be corrupted or compromised."
+        echo "Error: Checksum mismatch! Download may be corrupted or compromised." >&2
         exit 1
     fi
-elif type sha256sum >/dev/null 2>&1; then
+elif command -v sha256sum >/dev/null 2>&1; then
     if ! sha256sum -c "${EXACT_ASSET_NAME}.sha256"; then
-        echo "Error: Checksum mismatch! Download may be corrupted or compromised."
+        echo "Error: Checksum mismatch! Download may be corrupted or compromised." >&2
         exit 1
     fi
 else
-    echo "Warning: Neither shasum nor sha256sum found. Skipping integrity verification."
+    echo "Error: Neither shasum nor sha256sum found. Cannot verify binary integrity; aborting installation." >&2
+    exit 1
 fi
 
 echo "=> Checksum verified."

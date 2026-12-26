@@ -1,0 +1,65 @@
+appId: dev.nazzel.desktop
+productName: Nazzel
+copyright: Copyright © 2026 Nazzel Contributors
+
+extraMetadata:
+  main: electron/main.cjs
+
+asar: false
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - '!dist/bundle.mjs'
+  - electron/**/*
+  - package.json
+  - LICENSE
+  - node_modules/**/*
+  - '!node_modules/electron/**/*'
+  - '!node_modules/typescript/**/*'
+  - '!node_modules/vitest/**/*'
+  - '!node_modules/esbuild/**/*'
+  - '!node_modules/eslint/**/*'
+  - '!node_modules/prettier/**/*'
+
+win:
+  icon: electron/assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Nazzel
+  artifactName: Nazzel-${version}-Windows-Setup.${ext}
+
+portable:
+  artifactName: Nazzel-${version}-Windows-Portable.${ext}
+
+mac:
+  icon: electron/assets/icon.png
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  artifactName: Nazzel-${version}-macOS-${arch}.${ext}
+
+linux:
+  icon: electron/assets/icon.png
+  category: AudioVideo
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  artifactName: Nazzel-${version}-Linux-${arch}.${ext}

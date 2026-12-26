@@ -6,26 +6,35 @@ coverage/
 Thumbs.db
 *.tsbuildinfo
 
-# Binaries / SEA
-sea-prep.blob
-nazzel-linux-x64
-nazzel-macos-arm64
-nazzel-win-x64.exe
-nazzel-sea*
-nazzel.exe
-yt-dlp
-yt-dlp.exe
-ffmpeg
-ffmpeg.exe
-ffprobe
-ffprobe.exe
-deno
-deno.exe
+# Binaries / SEA (root-only so src/infrastructure/ffmpeg/ is never ignored)
+/sea-prep.blob
+/nazzel-linux-x64
+/nazzel-macos-arm64
+/nazzel-win-x64.exe
+/nazzel-sea*
+/nazzel.exe
+/yt-dlp
+/yt-dlp.exe
+/ffmpeg
+/ffmpeg.exe
+/ffprobe
+/ffprobe.exe
+/deno
+/deno.exe
+/test_timeout_old.exe
+/test_download.exe
 
 # Local specific
 commads.md
 *.zip
 .agents/
 .gemini/
+.tmp/
+logs_extracted/
 scratch/
 measure.py
+runner.mjs
+fetch-binaries.mjs
+nazzel_b2_release_engineering_report.md
+out/
+release/

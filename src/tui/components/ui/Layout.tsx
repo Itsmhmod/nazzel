@@ -2,6 +2,9 @@ import React from 'react';
 import { Box, Text } from 'ink';
 import { theme } from '../../theme.js';
 import { useTerminalSize } from '../../hooks/useTerminalSize.js';
+import { NAZZEL_VERSION } from '@nazzel/shared/version.js';
+
+export type WorkflowStep = 'url' | 'format' | 'download' | 'done';
 
 export interface LayoutProps {
   children: React.ReactNode;
@@ -9,6 +12,7 @@ export interface LayoutProps {
   subtitle?: string;
   footer?: React.ReactNode;
   hideBorder?: boolean;
+  activeStep?: WorkflowStep;
 }
 
 export function Layout({
@@ -18,46 +22,36 @@ export function Layout({
   footer,
   hideBorder = false,
 }: LayoutProps) {
-  const { columns, rows } = useTerminalSize();
+  const { columns } = useTerminalSize();
+  // Cap divider safely below terminal width so it NEVER wraps in PowerShell/conhost
+  const contentWidth = Math.max(30, Math.min(76, columns - 6));
+  const divider = '─'.repeat(contentWidth);
 
   return (
-    <Box
-      flexDirection="column"
-      width={columns}
-      minHeight={rows}
-      padding={hideBorder ? 0 : 1}
-      borderStyle={hideBorder ? undefined : 'round'}
-      borderColor={theme.primary}
-    >
-      {/* Header */}
-      <Box
-        marginBottom={1}
-        borderBottom={!hideBorder}
-        borderStyle="single"
-        borderColor={theme.muted}
-        paddingBottom={hideBorder ? 0 : 1}
-      >
+    <Box flexDirection="column" paddingX={hideBorder ? 0 : 2} paddingY={hideBorder ? 0 : 1}>
+      {/* Clean Single-Line Header */}
+      <Box>
         <Text color={theme.primary} bold>
           {title}
         </Text>
+        <Text color={theme.accent}> v{NAZZEL_VERSION}</Text>
         {subtitle && <Text color={theme.muted}> - {subtitle}</Text>}
       </Box>
 
-      {/* Body */}
-      <Box flexGrow={1} flexDirection="column">
-        {children}
-      </Box>
+      {!hideBorder && (
+        <Box marginBottom={1}>
+          <Text color={theme.borderDim}>{divider}</Text>
+        </Box>
+      )}
 
-      {/* Footer */}
+      {/* Main Content (compact natural height — never forces full-screen scrollback glitches) */}
+      <Box flexDirection="column">{children}</Box>
+
+      {/* Clean Footer */}
       {footer && (
-        <Box
-          marginTop={1}
-          borderTop={!hideBorder}
-          borderStyle="single"
-          borderColor={theme.muted}
-          paddingTop={hideBorder ? 0 : 1}
-        >
-          {footer}
+        <Box flexDirection="column" marginTop={1}>
+          {!hideBorder && <Text color={theme.borderDim}>{divider}</Text>}
+          <Box marginTop={0}>{footer}</Box>
         </Box>
       )}
     </Box>

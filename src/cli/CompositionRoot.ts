@@ -22,50 +22,38 @@ export async function createCompositionRoot(configPath?: string) {
   const configManager = new ConfigManager(fileSystem, configPath);
   const config = await configManager.load();
 
-  // 2. Dependencies
+  // 2. Dependencies (resolved lazily on first use so fast commands like history/config don't spawn 20+ subprocesses,
+  // and so in-TUI repair immediately takes effect without restarting)
   const depManager = new DependencyManager(processRunner, fileSystem, config);
 
-  // Try to get yt-dlp path. If it fails, that's fine for some commands (like doctor, config),
-  // but we can initialize the engine with a fallback or throw. We'll attempt it now,
-  // but commands that need it will re-validate or just use the orchestrator.
-  // Wait, DependencyManager.getBinaryPath throws if missing.
-  // Doctor command shouldn't fail composition root if yt-dlp is missing.
-  // So we catch it and use an empty string, letting the engine fail later if invoked.
-  let ytdlpBin = '';
-  try {
-    ytdlpBin = await depManager.getBinaryPath('yt-dlp');
-  } catch {
-    // Ignore here. Doctor/installer will handle missing binaries.
-  }
+  const resolveBinOrNull =
+    (name: 'yt-dlp' | 'ffmpeg' | 'ffprobe') => async (): Promise<string | null> => {
+      try {
+        return await depManager.getBinaryPath(name);
+      } catch {
+        return null;
+      }
+    };
 
-  let ffprobeBin = '';
-  try {
-    ffprobeBin = await depManager.getBinaryPath('ffprobe');
-  } catch {}
-
-  let ffmpegBin = '';
-  try {
-    ffmpegBin = await depManager.getBinaryPath('ffmpeg');
-  } catch {}
-
-  let jsRuntimeBin: string | null = null;
-  try {
-    jsRuntimeBin = await depManager.getBinaryPath('deno');
-  } catch {
+  const resolveJsRuntime = async (): Promise<string | null> => {
     try {
-      jsRuntimeBin = await depManager.getBinaryPath('node');
+      return await depManager.getBinaryPath('deno');
     } catch {
-      // Both optional/missing/outdated. yt-dlp will fallback to system path or fail internally if needed.
+      try {
+        return await depManager.getBinaryPath('node');
+      } catch {
+        return null;
+      }
     }
-  }
+  };
 
-  const ffprobeRunner = new FfprobeRunner(processRunner, ffprobeBin);
+  const ffprobeRunner = new FfprobeRunner(processRunner, resolveBinOrNull('ffprobe'));
   const ytDlpEngine = new YtDlpEngine(
     processRunner,
-    ytdlpBin,
+    resolveBinOrNull('yt-dlp'),
     ffprobeRunner,
-    jsRuntimeBin,
-    ffmpegBin,
+    resolveJsRuntime,
+    resolveBinOrNull('ffmpeg'),
   );
 
   // 3. App Layer
@@ -94,6 +82,33 @@ export async function createCompositionRoot(configPath?: string) {
     ytDlpEngine,
   );
 
+  const { NodeLifecyclePlatform } =
+    await import('@nazzel/infrastructure/platform/NodeLifecyclePlatform.js');
+  const { GithubReleaseProvider } =
+    await import('@nazzel/infrastructure/dependencies/GithubReleaseProvider.js');
+  const { Downloader } = await import('@nazzel/infrastructure/dependencies/Downloader.js');
+  const { LifecycleManager } = await import('@nazzel/application/LifecycleManager.js');
+
+  const lifecyclePlatform = new NodeLifecyclePlatform();
+  // GithubReleaseProvider and Downloader are static in their current implementation
+  // We need to wrap them in an instance or just use them if we refactored them to be instances.
+  // Wait, GithubReleaseProvider is purely static! Downloader is purely static!
+  // I need to change them or adapt them. I'll just pass a wrapper object.
+  const releaseProviderWrapper = {
+    getLatestRelease: (repo: string) => GithubReleaseProvider.getLatestRelease(repo),
+    getReleaseByTag: (repo: string, tag: string) =>
+      GithubReleaseProvider.getReleaseByTag(repo, tag),
+    downloadChecksums: (url: string) => GithubReleaseProvider.downloadChecksums(url),
+  };
+
+  const downloaderWrapper = new Downloader();
+
+  const lifecycleManager = new LifecycleManager(
+    lifecyclePlatform,
+    releaseProviderWrapper,
+    downloaderWrapper,
+  );
+
   return {
     orchestrator,
     eventBus,
@@ -102,5 +117,6 @@ export async function createCompositionRoot(configPath?: string) {
     diagnosticsRunner,
     depManager,
     queueManager,
+    lifecycleManager,
   };
 }

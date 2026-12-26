@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { LifecycleManager } from '../../application/LifecycleManager.js';
+import { createCompositionRoot } from '../CompositionRoot.js';
 
 export function updateCommand(): Command {
   const cmd = new Command('update');
@@ -9,9 +9,10 @@ export function updateCommand(): Command {
   cmd.option('--target-version <version>', 'Install a specific version');
 
   cmd.action(async (options) => {
-    const lifecycle = new LifecycleManager();
-
     try {
+      const root = await createCompositionRoot();
+      const lifecycle = root.lifecycleManager;
+
       if (options.check) {
         const result = await lifecycle.checkUpdate();
         process.stdout.write(`Nazzel Update Check\n\n`);

@@ -26,7 +26,9 @@ describe('GithubReleaseProvider', () => {
   });
 
   it('downloadChecksums parses checksums correctly', async () => {
-    const body = 'abc123def  file1.zip\ndef456abc  file2.tar.xz\n';
+    const hash1 = 'a'.repeat(64);
+    const hash2 = 'b'.repeat(64);
+    const body = `${hash1}  file1.zip\n${hash2}  file2.tar.xz\n`;
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -34,8 +36,43 @@ describe('GithubReleaseProvider', () => {
     });
 
     const result = await GithubReleaseProvider.downloadChecksums('https://example.com/SHA256SUMS');
-    expect(result['file1.zip']).toBe('abc123def');
-    expect(result['file2.tar.xz']).toBe('def456abc');
+    expect(result['file1.zip']).toBe(hash1);
+    expect(result['file2.tar.xz']).toBe(hash2);
+  });
+
+  it('downloadChecksums rejects duplicate filename', async () => {
+    const hash1 = 'a'.repeat(64);
+    const hash2 = 'b'.repeat(64);
+    const body = `${hash1}  file1.zip\n${hash2}  file1.zip\n`;
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: async () => body,
+    });
+
+    await expect(
+      GithubReleaseProvider.downloadChecksums('https://example.com/SHA256SUMS'),
+    ).rejects.toMatchObject({
+      code: 'NETWORK_FAILURE',
+      message: 'Duplicate filename entry in checksums',
+    });
+  });
+
+  it('downloadChecksums rejects invalid length hash', async () => {
+    const hash1 = 'a'.repeat(63); // One short
+    const body = `${hash1}  file1.zip\n`;
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: async () => body,
+    });
+
+    await expect(
+      GithubReleaseProvider.downloadChecksums('https://example.com/SHA256SUMS'),
+    ).rejects.toMatchObject({
+      code: 'NETWORK_FAILURE',
+      message: 'Malformed checksum file: no valid entries found',
+    });
   });
 
   it('getLatestRelease throws on non-200', async () => {

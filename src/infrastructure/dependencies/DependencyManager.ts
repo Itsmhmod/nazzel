@@ -14,34 +14,11 @@ import * as path from 'path';
 import * as os from 'os';
 import envPaths from 'env-paths';
 import { SafeZipExtractor } from './SafeZipExtractor.js';
+import { SemVer } from '../../shared/semver.js';
 
 const paths = envPaths('nazzel', { suffix: '' });
-const MIN_YTDLP_DATE = '20231000'; // YYYYMMDD
+const MIN_YTDLP_VER = '2023.10.0';
 const MIN_FFMPEG_VER = '5.0.0';
-
-function compareVersions(v1: string, v2: string): number {
-  const p1 = v1
-    .replace(/^[vV]/, '')
-    .split('.')
-    .map((n) => parseInt(n, 10));
-  const p2 = v2
-    .replace(/^[vV]/, '')
-    .split('.')
-    .map((n) => parseInt(n, 10));
-  for (let i = 0; i < Math.max(p1.length, p2.length); i++) {
-    const val1 = p1[i];
-    const val2 = p2[i];
-    const n1 = val1 === undefined || isNaN(val1) ? 0 : val1;
-    const n2 = val2 === undefined || isNaN(val2) ? 0 : val2;
-    if (n1 > n2) {
-      return 1;
-    }
-    if (n1 < n2) {
-      return -1;
-    }
-  }
-  return 0;
-}
 
 /**
  * DependencyManager handles detection, resolution, and safe installation of external dependencies.
@@ -55,6 +32,7 @@ function compareVersions(v1: string, v2: string): number {
 export class DependencyManager implements IDependencyManager {
   private managedBinDir: string;
   private isWindows: boolean;
+  private binaryPathCache = new Map<DependencyName, string>();
 
   constructor(
     private readonly runner: IProcessRunner,
@@ -68,6 +46,7 @@ export class DependencyManager implements IDependencyManager {
   }
 
   async detectAll(): Promise<IDependencyReport> {
+    this.binaryPathCache.clear();
     await this.fileSystem.ensureDir(this.managedBinDir);
 
     const deps = await Promise.all([
@@ -77,6 +56,12 @@ export class DependencyManager implements IDependencyManager {
       this.detectDeno(),
       this.detectNode(),
     ]);
+
+    for (const dep of deps) {
+      if (dep.status === 'ok' && dep.path) {
+        this.binaryPathCache.set(dep.name, dep.path);
+      }
+    }
 
     const missingCritical = deps.filter((d) => d.status === 'missing').map((d) => d.name);
     const outdated = deps.filter((d) => d.status === 'outdated').map((d) => d.name);
@@ -90,9 +75,31 @@ export class DependencyManager implements IDependencyManager {
     };
   }
 
+  private async detectOne(name: DependencyName): Promise<IDependencyStatus> {
+    switch (name) {
+      case 'yt-dlp':
+        return this.detectYtDlp();
+      case 'ffmpeg':
+        return this.detectFFmpeg();
+      case 'ffprobe':
+        return this.detectFFprobe();
+      case 'deno':
+        return this.detectDeno();
+      case 'node':
+        return this.detectNode();
+      default:
+        throw AppError.from('DEPENDENCY_MISSING', new Error(`Unknown dependency: ${String(name)}`));
+    }
+  }
+
   async getBinaryPath(name: DependencyName): Promise<string> {
-    const report = await this.detectAll();
-    const dep = report.deps.find((d) => d.name === name);
+    const cached = this.binaryPathCache.get(name);
+    if (cached) {
+      return cached;
+    }
+
+    await this.fileSystem.ensureDir(this.managedBinDir);
+    const dep = await this.detectOne(name);
     if (!dep || dep.status !== 'ok' || !dep.path) {
       throw AppError.from(
         'DEPENDENCY_MISSING',
@@ -100,6 +107,7 @@ export class DependencyManager implements IDependencyManager {
         { name },
       );
     }
+    this.binaryPathCache.set(name, dep.path);
     return dep.path;
   }
 
@@ -108,10 +116,17 @@ export class DependencyManager implements IDependencyManager {
   ): Promise<boolean> {
     const report = await this.detectAll();
     let success = true;
+    let ffmpegPackageInstalled = false;
     for (const dep of report.deps) {
       if (dep.status === 'missing' || dep.status === 'outdated' || dep.status === 'unknown') {
+        if ((dep.name === 'ffmpeg' || dep.name === 'ffprobe') && ffmpegPackageInstalled) {
+          continue;
+        }
         try {
           await this.install(dep.name, onProgress);
+          if (dep.name === 'ffmpeg' || dep.name === 'ffprobe') {
+            ffmpegPackageInstalled = true;
+          }
         } catch {
           success = false;
         }
@@ -124,6 +139,7 @@ export class DependencyManager implements IDependencyManager {
     name: DependencyName,
     onProgress?: (name: string, downloaded: number, total: number | undefined) => void,
   ): Promise<boolean> {
+    this.binaryPathCache.clear();
     if (name === 'yt-dlp') {
       return this.installYtDlp(onProgress);
     } else if (name === 'ffmpeg' || name === 'ffprobe') {
@@ -179,11 +195,14 @@ export class DependencyManager implements IDependencyManager {
     }
 
     const tempBin = path.join(tempDir, assetName);
-    await Downloader.downloadFile({
+    const downloader = new Downloader();
+    await downloader.downloadFile({
       url: asset.browser_download_url,
       destination: tempBin,
       expectedSha256: expectedSha,
-      onProgress: onProgress ? (d, t) => onProgress('yt-dlp', d, t) : undefined,
+      onProgress: onProgress
+        ? (d: number, t: number | undefined) => onProgress('yt-dlp', d, t)
+        : undefined,
     });
 
     if (!this.isWindows) {
@@ -234,37 +253,56 @@ export class DependencyManager implements IDependencyManager {
     // The gpl (static) variant only ships ffmpeg.exe as of current BtbN packaging.
     // On Linux the tar.xz gpl static build includes both ffmpeg and ffprobe.
     const variant = this.isWindows ? 'gpl-shared' : 'gpl';
-    const assetNamePrefix = `ffmpeg-master-latest-${platform}-${variant}`;
-    const assetName = `${assetNamePrefix}${ext}`;
+    const assetSuffix = `-${platform}-${variant}${ext}`;
 
     const release = await GithubReleaseProvider.getLatestRelease('BtbN/FFmpeg-Builds');
-    const asset = release.assets.find((a) => a.name === assetName);
+    // Match master branch builds: BtbN's `latest` release uses `ffmpeg-master-latest-*`,
+    // while dated autobuild releases use `ffmpeg-N-*`.
+    const asset =
+      release.assets.find(
+        (a) => a.name.endsWith(assetSuffix) && a.name.startsWith('ffmpeg-master-latest-'),
+      ) ||
+      release.assets.find((a) => a.name.endsWith(assetSuffix) && a.name.startsWith('ffmpeg-N-'));
     if (!asset) {
       throw new AppError(
         'NETWORK_FAILURE',
-        `Could not find FFmpeg release for ${platform} (${variant})`,
+        `Could not find FFmpeg release for ${platform} (${variant}) ending with ${assetSuffix}`,
       );
     }
+    const assetName = asset.name;
+    const assetNamePrefix = assetName.slice(0, -ext.length);
 
     // BtbN publishes a single 'checksums.sha256' file covering all assets.
     // Also accept legacy 'sha256.txt' and any *.sha256 suffix for future-proofing.
     const checksumsAsset = release.assets.find(
       (a) => a.name === 'checksums.sha256' || a.name === 'sha256.txt' || a.name.endsWith('.sha256'),
     );
-    let expectedSha: string | undefined;
-    if (checksumsAsset) {
-      const checksums = await GithubReleaseProvider.downloadChecksums(
-        checksumsAsset.browser_download_url,
+    if (!checksumsAsset) {
+      throw new AppError(
+        'DEPENDENCY_INSTALL_FAILED',
+        `No checksum manifest found in FFmpeg release for ${assetName}`,
       );
-      expectedSha = checksums[assetName];
+    }
+    const checksums = await GithubReleaseProvider.downloadChecksums(
+      checksumsAsset.browser_download_url,
+    );
+    const expectedSha = checksums[assetName];
+    if (!expectedSha) {
+      throw new AppError(
+        'DEPENDENCY_INSTALL_FAILED',
+        `No SHA-256 checksum entry found for FFmpeg asset ${assetName}`,
+      );
     }
 
     const tempArchive = path.join(tempDir, assetName);
-    await Downloader.downloadFile({
+    const downloader = new Downloader();
+    await downloader.downloadFile({
       url: asset.browser_download_url,
       destination: tempArchive,
       expectedSha256: expectedSha,
-      onProgress: onProgress ? (d, t) => onProgress('ffmpeg', d, t) : undefined,
+      onProgress: onProgress
+        ? (d: number, t: number | undefined) => onProgress('ffmpeg', d, t)
+        : undefined,
     });
 
     const extractDir = path.join(tempDir, assetNamePrefix);
@@ -275,8 +313,8 @@ export class DependencyManager implements IDependencyManager {
     } else {
       await this.fileSystem.ensureDir(extractDir);
 
-      // Security: Validate archive contents against path traversal before extraction
-      const listResult = await this.runner.run({ bin: 'tar', args: ['-tf', tempArchive] });
+      // Security: Validate archive contents (path traversal + symlinks/hardlinks/device nodes/FIFOs) before extraction
+      const listResult = await this.runner.run({ bin: 'tar', args: ['-tvf', tempArchive] });
       if (listResult.exitCode !== 0) {
         throw new AppError(
           'DEPENDENCY_INSTALL_FAILED',
@@ -284,14 +322,40 @@ export class DependencyManager implements IDependencyManager {
         );
       }
 
-      const files = listResult.stdout.split('\n').filter(Boolean);
-      for (const file of files) {
-        const parts = file.split(/[/\\]/);
+      const lines = listResult.stdout.split('\n').filter((l) => l.trim().length > 0);
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        // Verbose tar output format: "drwxr-xr-x user/group size date time path"
+        // Also tolerate plain path lines (e.g. from simplified test mocks)
+        let entryPath = trimmed;
+        const verboseMatch = trimmed.match(
+          /^([\-dlhcbps][rwxstST\-]{9})\s+\S+\s+\S+\s+\S+\s+\S+\s+(.+)$/,
+        );
+        if (verboseMatch) {
+          const mode = verboseMatch[1]!;
+          const typeChar = mode[0];
+          if (
+            typeChar === 'l' ||
+            typeChar === 'h' ||
+            typeChar === 'c' ||
+            typeChar === 'b' ||
+            typeChar === 'p'
+          ) {
+            await this.fileSystem.delete(tempArchive).catch(() => {});
+            throw new AppError(
+              'DEPENDENCY_INSTALL_FAILED',
+              `Archive rejected due to unsafe entry type (${typeChar}): ${trimmed}`,
+            );
+          }
+          entryPath = verboseMatch[2]!;
+        }
+
+        const parts = entryPath.split(/[/\\]/);
         if (
           parts.includes('..') ||
-          path.isAbsolute(file) ||
-          file.startsWith('/') ||
-          file.startsWith('\\')
+          path.isAbsolute(entryPath) ||
+          entryPath.startsWith('/') ||
+          entryPath.startsWith('\\')
         ) {
           await this.fileSystem.delete(tempArchive).catch(() => {});
           throw new AppError(
@@ -395,17 +459,11 @@ export class DependencyManager implements IDependencyManager {
     try {
       const stats = await this.fileSystem.stat(finalPath);
       if (stats.isFile || stats.isDirectory) {
-        await this.runner.run({
-          bin: this.isWindows ? 'cmd' : 'mv',
-          args: this.isWindows ? ['/c', 'move', '/y', finalPath, oldPath] : [finalPath, oldPath],
-        });
+        await this.fileSystem.move(finalPath, oldPath);
       }
     } catch {}
 
-    await this.runner.run({
-      bin: this.isWindows ? 'cmd' : 'mv',
-      args: this.isWindows ? ['/c', 'move', '/y', tempPath, finalPath] : [tempPath, finalPath],
-    });
+    await this.fileSystem.move(tempPath, finalPath);
   }
 
   private getSource(
@@ -431,17 +489,52 @@ export class DependencyManager implements IDependencyManager {
     for (const binPath of pathsToTry) {
       const version = await this.getVersion(binPath, ['--version']);
       if (version) {
-        const isOutdated = parseInt(version.replace(/\./g, ''), 10) < parseInt(MIN_YTDLP_DATE, 10);
+        let isOutdated = false;
+        let versionValid = false;
+        // yt-dlp uses CalVer (YYYY.MM.DD or YYYY.MM.DD.rev) which includes leading zeros (e.g. 2026.08.19)
+        const calverMatch = version.trim().match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d+))?$/);
+        if (calverMatch) {
+          const v = new SemVer(
+            parseInt(calverMatch[1]!, 10),
+            parseInt(calverMatch[2]!, 10),
+            parseInt(calverMatch[3]!, 10),
+          );
+          const min = SemVer.parse(MIN_YTDLP_VER);
+          isOutdated = v.compare(min) < 0;
+          versionValid = true;
+        } else {
+          try {
+            const v = SemVer.parse(version);
+            const min = SemVer.parse(MIN_YTDLP_VER);
+            isOutdated = v.compare(min) < 0;
+            versionValid = true;
+          } catch {
+            versionValid = false;
+          }
+        }
+
+        if (!versionValid) {
+          return {
+            name: 'yt-dlp',
+            status: 'broken',
+            version,
+            path: binPath,
+            source: this.getSource(binPath, this.config.ytdlpPath),
+            minVersion: MIN_YTDLP_VER,
+            reason: 'Malformed version string',
+          };
+        }
+
         const result: IDependencyStatus = {
           name: 'yt-dlp',
           status: isOutdated ? 'outdated' : 'ok',
           version,
           path: binPath,
           source: this.getSource(binPath, this.config.ytdlpPath),
-          minVersion: MIN_YTDLP_DATE,
+          minVersion: MIN_YTDLP_VER,
         };
         if (isOutdated) {
-          (result as any).reason = `Requires >= ${MIN_YTDLP_DATE}`;
+          (result as any).reason = `Requires >= ${MIN_YTDLP_VER}`;
         }
         return result;
       }
@@ -453,7 +546,7 @@ export class DependencyManager implements IDependencyManager {
       version: null,
       path: null,
       source: null,
-      minVersion: MIN_YTDLP_DATE,
+      minVersion: MIN_YTDLP_VER,
     };
   }
 
@@ -560,7 +653,22 @@ export class DependencyManager implements IDependencyManager {
             reason: 'Malformed version output',
           };
         }
-        const isOutdated = compareVersions(version, minVersion) < 0;
+        let isOutdated = false;
+        try {
+          const v = SemVer.parse(version);
+          const min = SemVer.parse(minVersion);
+          isOutdated = v.compare(min) < 0;
+        } catch {
+          return {
+            name: 'deno',
+            status: 'broken',
+            version,
+            path: binPath,
+            source: this.getSource(binPath, this.config.denoPath),
+            minVersion,
+            reason: 'Malformed version string',
+          };
+        }
         return {
           name: 'deno',
           status: isOutdated ? 'outdated' : 'ok',
@@ -596,7 +704,22 @@ export class DependencyManager implements IDependencyManager {
             reason: 'Malformed version output',
           };
         }
-        const isOutdated = compareVersions(version, minVersion) < 0;
+        let isOutdated = false;
+        try {
+          const v = SemVer.parse(version);
+          const min = SemVer.parse(minVersion);
+          isOutdated = v.compare(min) < 0;
+        } catch {
+          return {
+            name: 'node',
+            status: 'broken',
+            version,
+            path: binPath,
+            source: 'system',
+            minVersion,
+            reason: 'Malformed version string',
+          };
+        }
         return {
           name: 'node',
           status: isOutdated ? 'outdated' : 'ok',
@@ -616,7 +739,14 @@ export class DependencyManager implements IDependencyManager {
         const match = output.match(/v([0-9]+\.[0-9]+\.[0-9]+)/i);
         const version = match?.[1];
         if (version) {
-          const isOutdated = compareVersions(version, minVersion) < 0;
+          let isOutdated = false;
+          try {
+            const v = SemVer.parse(version);
+            const min = SemVer.parse(minVersion);
+            isOutdated = v.compare(min) < 0;
+          } catch {
+            isOutdated = true; // Assume outdated if we can't parse
+          }
           return {
             name: 'node',
             status: isOutdated ? 'outdated' : 'ok',
@@ -664,20 +794,32 @@ export class DependencyManager implements IDependencyManager {
     }
 
     const checksumsAsset = release.assets.find((a) => a.name === `${assetName}.sha256sum`);
-    let expectedSha: string | undefined;
-    if (checksumsAsset) {
-      const checksums = await GithubReleaseProvider.downloadChecksums(
-        checksumsAsset.browser_download_url,
+    if (!checksumsAsset) {
+      throw new AppError(
+        'DEPENDENCY_INSTALL_FAILED',
+        `No checksum manifest found in Deno release for ${assetName}`,
       );
-      expectedSha = checksums[assetName];
+    }
+    const checksums = await GithubReleaseProvider.downloadChecksums(
+      checksumsAsset.browser_download_url,
+    );
+    const expectedSha = checksums[assetName];
+    if (!expectedSha) {
+      throw new AppError(
+        'DEPENDENCY_INSTALL_FAILED',
+        `No SHA-256 checksum entry found for Deno asset ${assetName}`,
+      );
     }
 
     const tempArchive = path.join(tempDir, assetName);
-    await Downloader.downloadFile({
+    const downloader = new Downloader();
+    await downloader.downloadFile({
       url: asset.browser_download_url,
       destination: tempArchive,
       expectedSha256: expectedSha,
-      onProgress: onProgress ? (d, t) => onProgress('deno', d, t) : undefined,
+      onProgress: onProgress
+        ? (d: number, t: number | undefined) => onProgress('deno', d, t)
+        : undefined,
     });
 
     const extractDir = path.join(tempDir, `deno-${platform}-${arch}`);

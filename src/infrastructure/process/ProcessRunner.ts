@@ -1,14 +1,49 @@
 import { execa } from 'execa';
 import { createInterface } from 'readline';
+import { stat } from 'fs/promises';
+import * as path from 'path';
 import { AppError } from '@nazzel/domain/errors.js';
 import type { IProcessArgs, IProcessResult } from '@nazzel/domain/types.js';
 import type { IProcessRunner } from '../../application/interfaces/IProcessRunner.js';
 
 export class ProcessRunner implements IProcessRunner {
-  async run(args: IProcessArgs): Promise<IProcessResult> {
-    if (!args.bin || args.bin.trim() === '' || args.bin === '.') {
-      throw AppError.from('PROCESS_CRASH', new Error('Executable path is missing or invalid'), { bin: args.bin });
+  private async validateBinPath(bin: string): Promise<void> {
+    if (!bin || bin.trim() === '' || bin === '.') {
+      throw AppError.from('PROCESS_CRASH', new Error('Executable path is missing or invalid'), {
+        bin,
+      });
     }
+
+    // If it contains a separator, it must be an absolute path
+    if (bin.includes('/') || bin.includes('\\')) {
+      if (!path.isAbsolute(bin)) {
+        throw AppError.from('PROCESS_CRASH', new Error('Relative executable paths are forbidden'), {
+          bin,
+        });
+      }
+      try {
+        const stats = await stat(bin);
+        if (stats.isDirectory()) {
+          throw AppError.from('PROCESS_CRASH', new Error('Executable path is a directory'), {
+            bin,
+          });
+        }
+      } catch (err: any) {
+        if (AppError.is(err)) {
+          throw err;
+        }
+        if (err.code === 'ENOENT') {
+          throw AppError.from('PROCESS_CRASH', new Error('Executable path does not exist'), {
+            bin,
+          });
+        }
+        throw AppError.from('PROCESS_CRASH', err, { bin });
+      }
+    }
+  }
+
+  async run(args: IProcessArgs): Promise<IProcessResult> {
+    await this.validateBinPath(args.bin);
     try {
       const execaOptions: any = { reject: false, shell: false };
       if (args.cwd !== undefined) {
@@ -46,9 +81,7 @@ export class ProcessRunner implements IProcessRunner {
   }
 
   async *spawn(args: IProcessArgs): AsyncGenerator<string, void, unknown> {
-    if (!args.bin || args.bin.trim() === '' || args.bin === '.') {
-      throw AppError.from('PROCESS_CRASH', new Error('Executable path is missing or invalid'), { bin: args.bin });
-    }
+    await this.validateBinPath(args.bin);
     const execaOptions: any = { reject: false, shell: false };
     if (args.cwd !== undefined) {
       execaOptions.cwd = args.cwd;

@@ -16,17 +16,63 @@ export class YtDlpOutputParser {
       });
     }
 
+    const isPlaylist = raw._type === 'playlist' || Array.isArray(raw.entries);
+    const playlistItems =
+      isPlaylist && Array.isArray(raw.entries)
+        ? raw.entries
+            .filter((e: any) => e && (e.url || e.webpage_url || e.id))
+            .map((e: any) => {
+              const entryUrl =
+                e.webpage_url ||
+                (typeof e.url === 'string' && /^https?:\/\//i.test(e.url)
+                  ? e.url
+                  : e.id &&
+                      String(raw.extractor || '')
+                        .toLowerCase()
+                        .includes('youtube')
+                    ? `https://www.youtube.com/watch?v=${e.id}`
+                    : e.url || fallbackUrl);
+              const thumb =
+                e.thumbnail ||
+                (Array.isArray(e.thumbnails) && e.thumbnails.length > 0
+                  ? e.thumbnails[e.thumbnails.length - 1]?.url || null
+                  : null);
+              return {
+                id: String(e.id || 'unknown'),
+                title: String(e.title || 'Untitled'),
+                url: String(entryUrl),
+                duration: typeof e.duration === 'number' ? e.duration : null,
+                thumbnail: thumb,
+                uploader: e.uploader || e.channel || raw.uploader || null,
+              };
+            })
+        : undefined;
+
+    const coverThumbnail =
+      raw.thumbnail ||
+      (Array.isArray(raw.thumbnails) && raw.thumbnails.length > 0
+        ? raw.thumbnails[raw.thumbnails.length - 1]?.url || null
+        : null) ||
+      playlistItems?.[0]?.thumbnail ||
+      null;
+
     return {
       id: raw.id || 'unknown',
       title: raw.title || 'Untitled',
       url: raw.webpage_url || fallbackUrl,
       duration: typeof raw.duration === 'number' ? raw.duration : null,
-      thumbnail: raw.thumbnail || null,
-      isPlaylist: raw._type === 'playlist',
-      playlistCount: raw.playlist_count,
+      thumbnail: coverThumbnail,
+      isPlaylist,
+      playlistCount:
+        typeof raw.playlist_count === 'number'
+          ? raw.playlist_count
+          : playlistItems
+            ? playlistItems.length
+            : undefined,
+      ...(playlistItems ? { playlistItems } : {}),
       extractor: raw.extractor || 'unknown',
       uploadDate: raw.upload_date || null,
-      uploader: raw.uploader || null,
+      uploader: raw.uploader || raw.channel || null,
       viewCount: raw.view_count || null,
       formats: Array.isArray(raw.formats)
         ? raw.formats.map((f: any) => ({
@@ -50,16 +96,92 @@ export class YtDlpOutputParser {
   }
 
   /**
+   * Parses the final post-processed file path emitted by `--print after_move:NAZZEL_FILEPATH|%(filepath)s`.
+   */
+  parseFinalFilePath(line: string): string | null {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('NAZZEL_FILEPATH|')) {
+      return null;
+    }
+    const p = trimmed.slice('NAZZEL_FILEPATH|'.length).trim();
+    return p && p !== 'NA' ? p : null;
+  }
+
+  /**
    * Parses a single line from the yt-dlp download stdout.
-   * Returns progress if it's a progress event, or null otherwise.
+   * Supports both the bulletproof pipe-delimited `NAZZEL_PROGRESS|...` / `NAZZEL_POST|...`
+   * format and legacy JSON `{"_type":"progress"...}` format.
    */
   parseProgressLine(line: string, url: string): IDownloadProgress | null {
-    if (!line.startsWith('{"_type":"progress"')) {
+    const trimmed = line.trim();
+
+    if (trimmed.startsWith('NAZZEL_POST|')) {
+      return {
+        downloadId: url,
+        percent: 99,
+        speed: null,
+        eta: 0,
+        downloaded: 0,
+        total: null,
+        phase: 'merging',
+      };
+    }
+
+    if (trimmed.startsWith('NAZZEL_PROGRESS|')) {
+      const parts = trimmed.split('|');
+      // 0:NAZZEL_PROGRESS, 1:percent_str, 2:speed_str, 3:eta, 4:downloaded, 5:total, 6:total_est, 7:frag_idx, 8:frag_cnt, 9+:filepath
+      const cleanNum = (v: string | undefined): number | null => {
+        if (!v) {
+          return null;
+        }
+        const s = v.replace(/%/g, '').trim();
+        if (!s || s === 'NA' || s === 'None' || s === 'Unknown') {
+          return null;
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      };
+      const cleanStr = (v: string | undefined): string | null => {
+        if (!v) {
+          return null;
+        }
+        const s = v.trim();
+        return !s || s === 'NA' || s === 'None' || s === 'Unknown' ? null : s;
+      };
+
+      const percent = cleanNum(parts[1]);
+      const speed = cleanStr(parts[2]);
+      const eta = cleanNum(parts[3]);
+      const downloaded = cleanNum(parts[4]) ?? 0;
+      const total = cleanNum(parts[5]) ?? cleanNum(parts[6]);
+      const fragIdx = cleanNum(parts[7]);
+      const fragCnt = cleanNum(parts[8]);
+      const filePathRaw = parts.length > 9 ? cleanStr(parts.slice(9).join('|')) : null;
+
+      const progress: IDownloadProgress = {
+        downloadId: url,
+        percent,
+        speed,
+        eta,
+        downloaded,
+        total,
+        phase: 'downloading',
+        ...(fragIdx !== null && fragCnt !== null
+          ? { fragment: { current: fragIdx, total: fragCnt } }
+          : {}),
+      };
+      if (filePathRaw) {
+        (progress as any).activeFile = filePathRaw;
+      }
+      return progress;
+    }
+
+    if (!trimmed.startsWith('{"_type":"progress"')) {
       return null;
     }
 
     try {
-      const raw = JSON.parse(line);
+      const raw = JSON.parse(trimmed);
       const fragment =
         raw.frag_count && raw.frag_count !== 'NA'
           ? {

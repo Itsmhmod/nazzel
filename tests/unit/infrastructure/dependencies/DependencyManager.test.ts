@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DependencyManager } from '../../../../src/infrastructure/dependencies/DependencyManager.js';
 import { GithubReleaseProvider } from '../../../../src/infrastructure/dependencies/GithubReleaseProvider.js';
-import { Downloader } from '../../../../src/infrastructure/dependencies/Downloader.js';
 
 import type { IProcessRunner } from '../../../../src/application/interfaces/IProcessRunner.js';
 import type { IFileSystem } from '../../../../src/application/interfaces/IFileSystem.js';
@@ -29,6 +28,7 @@ describe('DependencyManager', () => {
       readFile: vi.fn(),
       writeFile: vi.fn(),
       delete: vi.fn().mockResolvedValue(undefined),
+      move: vi.fn().mockResolvedValue(undefined),
       exists: vi.fn(),
       stat: vi.fn(),
       realpath: vi.fn().mockImplementation(async (p: string) => p),
@@ -91,6 +91,19 @@ describe('DependencyManager', () => {
       const report = await manager.detectAll();
       expect(report.allOk).toBe(true);
       expect(report.deps.every((d) => d.status === 'ok')).toBe(true);
+    });
+
+    it('accepts yt-dlp CalVer with leading zeros (e.g. 2026.08.19)', async () => {
+      runner.run.mockImplementation(async (args) => {
+        if (args.bin.includes('yt-dlp')) {
+          return { exitCode: 0, stdout: '2026.08.19', stderr: '' };
+        }
+        return { exitCode: 1, stdout: '', stderr: '' };
+      });
+      const report = await manager.detectAll();
+      const ytdlp = report.deps.find((d) => d.name === 'yt-dlp');
+      expect(ytdlp?.status).toBe('ok');
+      expect(ytdlp?.version).toBe('2026.08.19');
     });
 
     it('respects config overrides and reports source as config', async () => {
@@ -157,7 +170,11 @@ describe('DependencyManager', () => {
       expect(result).toBe(true);
 
       // Verify Downloader was called with checksum
-      expect(Downloader.downloadFile).toHaveBeenCalledWith(
+      const DownloaderMock = (await import('@nazzel/infrastructure/dependencies/Downloader.js'))
+        .Downloader as any;
+      const downloadFileMock =
+        DownloaderMock.mock.results[DownloaderMock.mock.results.length - 1].value.downloadFile;
+      expect(downloadFileMock).toHaveBeenCalledWith(
         expect.objectContaining({
           expectedSha256: 'abc123def',
         }),
@@ -201,17 +218,17 @@ describe('DependencyManager', () => {
         assets: [
           // Linux asset (used when isWindows = false)
           {
-            name: 'ffmpeg-master-latest-linux64-gpl.tar.xz',
+            name: 'ffmpeg-N-127142-g12b7b9891b-linux64-gpl.tar.xz',
             browser_download_url: 'http://url/linux.tar.xz',
           },
           // Windows x64 gpl-shared asset (used when isWindows = true)
           {
-            name: 'ffmpeg-master-latest-win64-gpl-shared.zip',
+            name: 'ffmpeg-N-127142-g12b7b9891b-win64-gpl-shared.zip',
             browser_download_url: 'http://url/win64.zip',
           },
           // Windows ARM64 gpl-shared asset
           {
-            name: 'ffmpeg-master-latest-winarm64-gpl-shared.zip',
+            name: 'ffmpeg-N-127142-g12b7b9891b-winarm64-gpl-shared.zip',
             browser_download_url: 'http://url/winarm64.zip',
           },
           // BtbN's actual checksum file name
@@ -219,9 +236,9 @@ describe('DependencyManager', () => {
         ],
       } as any);
       vi.mocked(GithubReleaseProvider.downloadChecksums).mockResolvedValue({
-        'ffmpeg-master-latest-linux64-gpl.tar.xz': 'abc123def',
-        'ffmpeg-master-latest-win64-gpl-shared.zip': 'def456abc',
-        'ffmpeg-master-latest-winarm64-gpl-shared.zip': 'ghi789xyz',
+        'ffmpeg-N-127142-g12b7b9891b-linux64-gpl.tar.xz': 'abc123def',
+        'ffmpeg-N-127142-g12b7b9891b-win64-gpl-shared.zip': 'def456abc',
+        'ffmpeg-N-127142-g12b7b9891b-winarm64-gpl-shared.zip': 'ghi789xyz',
       });
     });
 
@@ -235,14 +252,47 @@ describe('DependencyManager', () => {
       Object.defineProperty(process, 'platform', { value: originalPlatform });
     });
 
-    it('uses checksums.sha256 as the BtbN checksum file (Linux)', async () => {
-      // Verify the correct checksum key is used for the Linux asset
+    it('fails closed if checksum manifest is missing for ffmpeg', async () => {
+      vi.mocked(GithubReleaseProvider.getLatestRelease).mockResolvedValueOnce({
+        assets: [
+          {
+            name: 'ffmpeg-master-latest-linux64-gpl.tar.xz',
+            browser_download_url: 'https://example.com/linux.tar.xz',
+          },
+        ],
+      } as any);
+
+      await expect(manager.install('ffmpeg')).rejects.toThrow(
+        /No checksum manifest found in FFmpeg release/,
+      );
+    });
+
+    it('rejects tar archives containing symlinks before extraction', async () => {
       runner.run.mockImplementation(async (args) => {
-        if (args.bin === 'tar' && args.args?.includes('-tf')) {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
           return {
             exitCode: 0,
             stdout:
-              'ffmpeg-master-latest-linux64-gpl/bin/ffmpeg\nffmpeg-master-latest-linux64-gpl/bin/ffprobe',
+              'lrwxrwxrwx root/root 0 2026-01-01 00:00 ffmpeg/bin/evil -> /etc/passwd\n-rwxr-xr-x root/root 100 2026-01-01 00:00 ffmpeg/bin/ffmpeg',
+            stderr: '',
+          };
+        }
+        return { exitCode: 0, stdout: '', stderr: '' };
+      });
+
+      await expect(manager.install('ffmpeg')).rejects.toThrow(
+        /Archive rejected due to unsafe entry type \(l\)/,
+      );
+    });
+
+    it('uses checksums.sha256 as the BtbN checksum file (Linux)', async () => {
+      // Verify the correct checksum key is used for the Linux asset
+      runner.run.mockImplementation(async (args) => {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
+          return {
+            exitCode: 0,
+            stdout:
+              'ffmpeg-N-127142-g12b7b9891b-linux64-gpl/bin/ffmpeg\nffmpeg-N-127142-g12b7b9891b-linux64-gpl/bin/ffprobe',
             stderr: '',
           };
         }
@@ -259,7 +309,11 @@ describe('DependencyManager', () => {
       await manager.install('ffmpeg');
 
       // Should have downloaded with the sha256 from checksums.sha256 for the Linux asset
-      expect(Downloader.downloadFile).toHaveBeenCalledWith(
+      const DownloaderMock = (await import('@nazzel/infrastructure/dependencies/Downloader.js'))
+        .Downloader as any;
+      const downloadFileMock =
+        DownloaderMock.mock.results[DownloaderMock.mock.results.length - 1].value.downloadFile;
+      expect(downloadFileMock).toHaveBeenCalledWith(
         expect.objectContaining({
           expectedSha256: 'abc123def',
         }),
@@ -279,7 +333,11 @@ describe('DependencyManager', () => {
       await manager.install('ffmpeg');
 
       // Must download the gpl-shared zip with its checksum
-      expect(Downloader.downloadFile).toHaveBeenCalledWith(
+      const DownloaderMock = (await import('@nazzel/infrastructure/dependencies/Downloader.js'))
+        .Downloader as any;
+      const downloadFileMock =
+        DownloaderMock.mock.results[DownloaderMock.mock.results.length - 1].value.downloadFile;
+      expect(downloadFileMock).toHaveBeenCalledWith(
         expect.objectContaining({
           url: 'http://url/win64.zip',
           expectedSha256: 'def456abc',
@@ -290,7 +348,7 @@ describe('DependencyManager', () => {
     it('performs extraction and execution validation on Linux', async () => {
       // Mock tar extraction and execution success
       runner.run.mockImplementation(async (args) => {
-        if (args.bin === 'tar' && args.args?.includes('-tf')) {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
           return { exitCode: 0, stdout: 'ffmpeg/bin/ffmpeg\nffmpeg/bin/ffprobe', stderr: '' };
         }
         if (args.bin === 'tar') {
@@ -323,7 +381,7 @@ describe('DependencyManager', () => {
 
     it('fails if tar extraction fails', async () => {
       runner.run.mockImplementation(async (args) => {
-        if (args.bin === 'tar' && args.args?.includes('-tf')) {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
           return { exitCode: 0, stdout: 'file', stderr: '' };
         }
         if (args.bin === 'tar') {
@@ -336,7 +394,7 @@ describe('DependencyManager', () => {
 
     it('fails if FFmpeg execution validation fails', async () => {
       runner.run.mockImplementation(async (args) => {
-        if (args.bin === 'tar' && args.args?.includes('-tf')) {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
           return { exitCode: 0, stdout: 'file', stderr: '' };
         }
         if (args.bin === 'tar') {
@@ -399,7 +457,7 @@ describe('DependencyManager', () => {
 
     it('rejects archive with path traversal', async () => {
       runner.run.mockImplementation(async (args) => {
-        if (args.bin === 'tar' && args.args?.includes('-tf')) {
+        if (args.bin === 'tar' && args.args?.includes('-tvf')) {
           return { exitCode: 0, stdout: '../etc/passwd\nfile', stderr: '' };
         }
         return { exitCode: 0, stdout: '', stderr: '' };
@@ -590,7 +648,11 @@ describe('DependencyManager', () => {
       expect(result).toBe(true);
 
       // Verify Downloader was called
-      expect(Downloader.downloadFile).toHaveBeenCalledWith(
+      const DownloaderMock = (await import('@nazzel/infrastructure/dependencies/Downloader.js'))
+        .Downloader as any;
+      const downloadFileMock =
+        DownloaderMock.mock.results[DownloaderMock.mock.results.length - 1].value.downloadFile;
+      expect(downloadFileMock).toHaveBeenCalledWith(
         expect.objectContaining({
           url: 'http://url/deno.zip',
           expectedSha256: 'abc123def',

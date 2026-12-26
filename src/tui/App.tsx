@@ -2,7 +2,7 @@ import React, { useReducer, useEffect, useCallback } from 'react';
 import { Box, useApp } from 'ink';
 import { appReducer, initialState } from './store/appReducer.js';
 import { useAppEventBus } from './hooks/useAppEventBus.js';
-import { HomeScreen } from './screens/HomeScreen.js';
+import { HomeScreen, type QuickDownloadMode } from './screens/HomeScreen.js';
 import { AnalyzingScreen } from './screens/AnalyzingScreen.js';
 import { FormatSelectionScreen } from './screens/FormatSelectionScreen.js';
 import { DownloadScreen } from './screens/DownloadScreen.js';
@@ -42,8 +42,23 @@ export function App({ deps, initialUrl }: AppProps) {
   const { exit } = useApp();
 
   const handleSubmitUrl = useCallback(
-    (url: string) => {
+    (url: string, mode: QuickDownloadMode = 'interactive') => {
       const downloadId = 'dl-' + Math.random().toString(36).substring(2, 9);
+
+      if (mode === 'quick-video' || mode === 'quick-audio') {
+        const audioOnly = mode === 'quick-audio';
+        deps.orchestrator.download(
+          {
+            url,
+            formatId: audioOnly ? 'bestaudio/best' : 'bestvideo+bestaudio/best',
+            audioOnly,
+          },
+          downloadId,
+          url,
+        );
+        return;
+      }
+
       dispatch({ type: 'UI_SUBMIT_URL', url, downloadId });
       // Trigger analysis asynchronously
       deps.orchestrator
@@ -157,8 +172,8 @@ export function App({ deps, initialUrl }: AppProps) {
               })
               .then((success) => {
                 if (success) {
+                  setIsInitialized(true);
                   dispatch({ type: 'UI_RESTART' });
-                  // We are initialized
                   if (initialUrl) {
                     handleSubmitUrl(initialUrl);
                   }
@@ -255,7 +270,11 @@ export function App({ deps, initialUrl }: AppProps) {
       break;
     case 'HISTORY':
       screenElement = (
-        <HistoryScreen historyManager={deps.historyManager} onClose={handleShowHistory} />
+        <HistoryScreen
+          historyManager={deps.historyManager}
+          onClose={handleShowHistory}
+          onRedownload={(url) => handleSubmitUrl(url)}
+        />
       );
       break;
   }

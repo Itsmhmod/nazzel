@@ -20,17 +20,21 @@ export function AnalyzingScreen({ url, onCancel }: AnalyzingScreenProps) {
   return (
     <Layout
       title="ANALYZING"
-      subtitle="Fetching metadata..."
+      subtitle="Fetching media metadata"
+      activeStep="url"
       footer={<KeyHint keys={[{ key: 'Esc/q', label: 'Cancel' }]} />}
     >
       <Box paddingX={2} marginY={2} flexDirection="column">
-        <Box marginBottom={2}>
+        <Box marginBottom={1}>
           <Spinner />
-          <Text color={theme.text}> Extracting formats and media info...</Text>
+          <Text color={theme.primary} bold>
+            {' '}
+            Extracting formats and media info...
+          </Text>
         </Box>
 
-        <Box padding={1} borderStyle="single" borderColor={theme.muted}>
-          <Text color={theme.muted}>URL: </Text>
+        <Box paddingX={2} paddingY={1} borderStyle="round" borderColor={theme.borderDim}>
+          <Text color={theme.muted}>URL </Text>
           <Text color={theme.info}>{url}</Text>
         </Box>
       </Box>

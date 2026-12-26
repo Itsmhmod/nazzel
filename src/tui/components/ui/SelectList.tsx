@@ -18,21 +18,16 @@ export interface SelectListProps<T> {
 export function SelectList<T>({ items, onSelect, onCancel, visibleRows }: SelectListProps<T>) {
   const [selectedIndex, setSelectedIndex] = React.useState(0);
 
-  // Calculate window based on selectedIndex
   let startIdx = 0;
   let endIdx = items.length;
 
-  if (visibleRows && visibleRows > 0) {
-    if (items.length > visibleRows) {
-      // Keep selectedIndex in the middle if possible
-      const half = Math.floor(visibleRows / 2);
-      startIdx = Math.max(0, selectedIndex - half);
-      endIdx = startIdx + visibleRows;
-
-      if (endIdx > items.length) {
-        endIdx = items.length;
-        startIdx = Math.max(0, endIdx - visibleRows);
-      }
+  if (visibleRows && visibleRows > 0 && items.length > visibleRows) {
+    const half = Math.floor(visibleRows / 2);
+    startIdx = Math.max(0, selectedIndex - half);
+    endIdx = startIdx + visibleRows;
+    if (endIdx > items.length) {
+      endIdx = items.length;
+      startIdx = Math.max(0, endIdx - visibleRows);
     }
   }
 
@@ -61,15 +56,17 @@ export function SelectList<T>({ items, onSelect, onCancel, visibleRows }: Select
         return (
           <Box key={globalIndex}>
             <Box width={2}>
-              <Text color={isSelected ? theme.highlight : theme.muted}>
-                {isSelected ? '❯ ' : '  '}
+              <Text color={isSelected ? theme.primary : theme.muted} bold={isSelected}>
+                {isSelected ? '> ' : '  '}
               </Text>
             </Box>
             <Box>
               {item.element ? (
                 item.element
               ) : (
-                <Text color={isSelected ? theme.highlight : theme.text}>{item.label}</Text>
+                <Text color={isSelected ? theme.primary : theme.text} bold={isSelected}>
+                  {item.label}
+                </Text>
               )}
             </Box>
           </Box>

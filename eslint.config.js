@@ -56,12 +56,79 @@ export default tseslint.config(
 
   // --- Additional strict rules for src/ only (not tests) ---
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/domain/**/*.{ts,tsx}'],
     rules: {
-      // TUI files must not import from infrastructure (enforced by naming convention + review)
-      // Full import/no-restricted-paths is added when eslint-plugin-import v3 lands with ESLint 9
-      // For now, this is enforced by the @architect agent at review time
-    },
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**', '@nazzel/config/**'],
+          message: 'Domain layer must not depend on other layers.'
+        },
+        {
+          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**', '../config/**', '../../**'],
+          message: 'Domain layer must not depend on other layers (relative).'
+        }]
+      }]
+    }
+  },
+  {
+    files: ['src/application/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**'],
+          message: 'Application layer must not depend on Infrastructure/CLI/TUI.'
+        },
+        {
+          group: ['../infrastructure/**', '../cli/**', '../tui/**'],
+          message: 'Application layer must not depend on Infrastructure/CLI/TUI.'
+        }]
+      }]
+    }
+  },
+  {
+    files: ['src/shared/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**', '@nazzel/config/**'],
+          message: 'Shared layer must only depend on domain.'
+        },
+        {
+          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**', '../config/**', '../../**'],
+          message: 'Shared layer must only depend on domain (relative).'
+        }]
+      }]
+    }
+  },
+  {
+    files: ['src/config/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**'],
+          message: 'Config layer must not depend on application/infrastructure.'
+        },
+        {
+          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**'],
+          message: 'Config layer must not depend on application/infrastructure.'
+        }]
+      }]
+    }
+  },
+  {
+    files: ['src/infrastructure/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@nazzel/cli/**', '@nazzel/tui/**'],
+          message: 'Infrastructure layer must not depend on CLI/TUI.'
+        },
+        {
+          group: ['../cli/**', '../tui/**'],
+          message: 'Infrastructure layer must not depend on CLI/TUI.'
+        }]
+      }]
+    }
   },
 
   // --- Relaxed rules for test files ---

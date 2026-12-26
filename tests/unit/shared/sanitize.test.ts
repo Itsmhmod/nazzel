@@ -112,9 +112,19 @@ describe('validateFormatId', () => {
     expect(validateFormatId('140')).toBe('140');
   });
 
-  it('accepts compound format selectors', () => {
+  it('accepts compound format selectors with height/codec filters', () => {
     expect(validateFormatId('bestvideo+bestaudio')).toBe('bestvideo+bestaudio');
     expect(validateFormatId('137+140')).toBe('137+140');
+    expect(validateFormatId('bestvideo[height<=1080]+bestaudio/best[height<=1080]')).toBe(
+      'bestvideo[height<=1080]+bestaudio/best[height<=1080]',
+    );
+    expect(validateFormatId('bestvideo[height<=2160]+bestaudio/best[height<=2160]')).toBe(
+      'bestvideo[height<=2160]+bestaudio/best[height<=2160]',
+    );
+  });
+
+  it('rejects leading dash option injection', () => {
+    expect(() => validateFormatId('--exec=calc')).toThrow(AppError);
   });
 
   it('rejects empty string', () => {

@@ -63,6 +63,10 @@ export async function downloadCommand(url: string | undefined, options: any) {
         depManager: root.depManager,
       };
 
+      // Clear terminal before mounting TUI for a crisp, clean canvas
+      if (process.stdout.isTTY) {
+        process.stdout.write('\x1b[2J\x1b[H');
+      }
       const { waitUntilExit } = render(React.createElement(App, { deps, initialUrl: url }));
 
       waitUntilExit()
