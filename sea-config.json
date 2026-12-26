@@ -1,6 +1,0 @@
-{
-    "main":  "dist/bundle.mjs",
-    "mainFormat": "module",
-    "disableExperimentalSEAWarning":  true,
-    "output":  "sea-prep.blob"
-}
