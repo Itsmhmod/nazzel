@@ -5,14 +5,7 @@ import type { IDependencyManager } from '@nazzel/application/interfaces/IDepende
 import type { IProcessRunner } from '@nazzel/application/interfaces/IProcessRunner.js';
 
 export type MediaToolOperation =
-  | 'to-mp3'
-  | 'to-mp4'
-  | 'compress'
-  | 'target-size'
-  | 'to-gif'
-  | 'mute'
-  | 'speed-1.5x'
-  | 'speed-2x';
+  'to-mp3' | 'to-mp4' | 'compress' | 'target-size' | 'to-gif' | 'mute' | 'speed-1.5x' | 'speed-2x';
 
 export interface MediaToolRequest {
   inputPath: string;

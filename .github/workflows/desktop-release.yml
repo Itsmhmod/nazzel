@@ -18,7 +18,7 @@ jobs:
           - os: windows-latest
             platform: win
             extra_flags: --win nsis portable --x64
-          - os: macos-14
+          - os: macos-15
             platform: mac-arm64
             extra_flags: --mac dmg --arm64
           - os: macos-15-intel

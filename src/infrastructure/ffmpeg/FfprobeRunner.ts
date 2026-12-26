@@ -12,34 +12,45 @@ export class FfprobeRunner implements IFfprobeRunner {
   ) {}
 
   async probe(filePath: string, signal?: AbortSignal): Promise<IProbeResult> {
-    const ffprobeBin = typeof this.ffprobeBin === 'function' ? await this.ffprobeBin() : this.ffprobeBin;
+    const ffprobeBin =
+      typeof this.ffprobeBin === 'function' ? await this.ffprobeBin() : this.ffprobeBin;
     if (!ffprobeBin || ffprobeBin.trim() === '' || ffprobeBin === '.') {
-      throw new AppError('DEPENDENCY_MISSING', 'ffprobe executable path is missing or invalid. Run `nazzel doctor` to repair.');
+      throw new AppError(
+        'DEPENDENCY_MISSING',
+        'ffprobe executable path is missing or invalid. Run `nazzel doctor` to repair.',
+      );
     }
 
     const processArgs: any = {
       bin: ffprobeBin,
       args: [
-        '-v', 'quiet',
-        '-print_format', 'json',
+        '-v',
+        'quiet',
+        '-print_format',
+        'json',
         '-show_format',
         '-show_streams',
         '--',
-        filePath
+        filePath,
       ],
       timeoutMs: 10000, // Probe should be fast
     };
-    if (signal !== undefined) {processArgs.signal = signal;}
+    if (signal !== undefined) {
+      processArgs.signal = signal;
+    }
 
     const result = await this.runner.run(processArgs);
 
     if (result.exitCode !== 0) {
-      throw AppError.from('EXTRACTOR_FAILURE', new Error(result.stderr || 'ffprobe failed'), { filePath, exitCode: result.exitCode });
+      throw AppError.from('EXTRACTOR_FAILURE', new Error(result.stderr || 'ffprobe failed'), {
+        filePath,
+        exitCode: result.exitCode,
+      });
     }
 
     try {
       const data = JSON.parse(result.stdout.trim());
-      
+
       const format = data.format || {};
       const streams = Array.isArray(data.streams) ? data.streams : [];
 
@@ -58,7 +69,10 @@ export class FfprobeRunner implements IFfprobeRunner {
         })),
       };
     } catch (err) {
-      throw AppError.from('EXTRACTOR_FAILURE', err, { filePath, reason: 'Failed to parse ffprobe JSON' });
+      throw AppError.from('EXTRACTOR_FAILURE', err, {
+        filePath,
+        reason: 'Failed to parse ffprobe JSON',
+      });
     }
   }
 }
