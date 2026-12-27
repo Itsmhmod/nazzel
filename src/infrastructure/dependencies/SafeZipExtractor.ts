@@ -103,8 +103,8 @@ export class SafeZipExtractor {
           );
         }
 
-        const normalized = path.normalize(filename);
-        if (normalized.startsWith('..' + path.sep)) {
+        const normalized = path.posix.normalize(filename.replace(/\\/g, '/'));
+        if (normalized === '..' || normalized.startsWith('../')) {
           throw new AppError(
             'DEPENDENCY_INSTALL_FAILED',
             `Archive entry normalizes outside staging root: ${filename}`,

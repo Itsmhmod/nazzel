@@ -11,20 +11,30 @@ describe('QueueManager', () => {
 
   const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+  const deferred = () => {
+    let resolve!: () => void;
+    const promise = new Promise<void>((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  };
+
   it('executes tasks in FIFO order honoring concurrency limits', async () => {
     const executed: string[] = [];
+    const d1 = deferred();
+    const d2 = deferred();
+    const d3 = deferred();
 
-    // Create slow tasks
     const task1 = vi.fn().mockImplementation(async () => {
-      await delay(200);
+      await d1.promise;
       executed.push('1');
     });
     const task2 = vi.fn().mockImplementation(async () => {
-      await delay(100);
+      await d2.promise;
       executed.push('2');
     });
     const task3 = vi.fn().mockImplementation(async () => {
-      await delay(50);
+      await d3.promise;
       executed.push('3');
     });
 
@@ -40,8 +50,9 @@ describe('QueueManager', () => {
       { id: '3', status: 'queued' },
     ]);
 
-    await delay(120);
-    // At 120ms, task 2 finishes, releasing slot for 3. 3 starts, not done yet.
+    // Finish task 2 -> releases slot for task 3
+    d2.resolve();
+    await delay(10);
     snapshot = manager.getSnapshot();
     expect(snapshot).toEqual([
       { id: '1', status: 'active' },
@@ -49,9 +60,12 @@ describe('QueueManager', () => {
     ]);
     expect(executed).toEqual(['2']);
 
-    await delay(150);
-    // All done
-    expect(executed).toEqual(['2', '3', '1']); // 3 finishes before 1
+    // Finish task 3 before task 1
+    d3.resolve();
+    await delay(10);
+    d1.resolve();
+    await delay(10);
+    expect(executed).toEqual(['2', '3', '1']);
     expect(manager.getSnapshot()).toEqual([]);
   });
 

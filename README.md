@@ -10,21 +10,22 @@
   <br /><br />
 
   <p>
+    <a href="https://itsmhmod.github.io/nazzel/">
+      <img src="https://img.shields.io/badge/Website-Live_Showcase-38bdf8?style=for-the-badge&labelColor=09090b" alt="Live Website" />
+    </a>
     <a href="https://github.com/Itsmhmod/nazzel/releases">
-      <img src="https://img.shields.io/github/v/release/Itsmhmod/nazzel?include_prereleases&style=for-the-badge&logo=github&label=Download&color=38bdf8&labelColor=09090b" alt="Latest Release" />
+      <img src="https://img.shields.io/badge/Download-Windows_%7C_macOS_%7C_Linux-fafafa?style=for-the-badge&labelColor=09090b" alt="Download" />
     </a>
     <a href="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/Itsmhmod/nazzel/ci.yml?branch=main&style=for-the-badge&logo=githubactions&label=CI&color=22c55e&labelColor=09090b" alt="CI Status" />
+      <img src="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" />
     </a>
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-fafafa?style=for-the-badge&labelColor=09090b" alt="MIT License" />
-    </a>
-    <a href="https://github.com/Itsmhmod/nazzel/stargazers">
-      <img src="https://img.shields.io/github/stars/Itsmhmod/nazzel?style=for-the-badge&logo=github&color=f59e0b&labelColor=09090b" alt="GitHub Stars" />
+      <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge&labelColor=09090b" alt="MIT License" />
     </a>
   </p>
 
   <p>
+    <a href="https://itsmhmod.github.io/nazzel/"><strong>Website</strong></a> &nbsp;·&nbsp;
     <a href="#why-nazzel"><strong>Why Nazzel?</strong></a> &nbsp;·&nbsp;
     <a href="#media-tools-studio"><strong>Media Tools Studio</strong></a> &nbsp;·&nbsp;
     <a href="#visual-tour"><strong>Visual Tour</strong></a> &nbsp;·&nbsp;
