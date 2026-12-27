@@ -81,6 +81,7 @@ const I18N = {
     ctaDesc: 'Inspect the source code, request features, or contribute on GitHub. Nazzel is 100% open-source under the MIT License.',
     ctaDl: 'Download Nazzel',
     ctaGh: 'Explore on GitHub',
+    ctaSupport: 'Support Project',
   },
   ar: {
     navFeatures: 'المميزات',
@@ -162,6 +163,7 @@ const I18N = {
     ctaDesc: 'تصفح الكود المصدري، اقترح مزايا جديدة، أو ساهم في التطوير على GitHub. مشروع Nazzel مفتوح المصدر 100% برخصة MIT.',
     ctaDl: 'حمّل Nazzel مجانًا',
     ctaGh: 'استعرض على GitHub',
+    ctaSupport: 'ادعم المشروع',
   },
 };
 

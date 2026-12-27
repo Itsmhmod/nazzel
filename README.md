@@ -266,8 +266,20 @@ tests/              # Unit, architecture, lifecycle & integration test suite (Vi
 
 ---
 
+## Support Nazzel
+
+**Nazzel** is built with care and shared **100% free & open source** — no ads, no paywalls, no tracking.
+
+If Nazzel saves you time every week, you can support its ongoing development:
+
+- **Star the repository** on GitHub so more people discover ad-free open-source tools.
+- **Share Nazzel** with friends, students, and creators.
+- **Sponsor the creator** — direct sponsorship links (Buy Me a Coffee / Ko-fi / PayPal / InstaPay) are coming right here soon.
+
+---
+
 <div align="center">
-  <p><strong>If Nazzel saves you time, consider giving it a star on GitHub — it helps more people discover open-source tools without ads.</strong></p>
+  <p><strong>Built for creators, learners &amp; power users everywhere.</strong></p>
   <p>
     <a href="CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
     <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;

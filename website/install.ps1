@@ -139,8 +139,14 @@ try {
     }
 
     Write-Host ''
-    Write-Host '  Launching Nazzel Setup wizard...' -ForegroundColor Cyan
-    Start-Process -FilePath $InstallerPath
+    if ($env:NAZZEL_SILENT -eq '1') {
+        Write-Host '  Running silent unattended installation...' -ForegroundColor Cyan
+        Start-Process -FilePath $InstallerPath -ArgumentList '/S' -Wait
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $WorkDir
+    } else {
+        Write-Host '  Launching Nazzel Setup wizard...' -ForegroundColor Cyan
+        Start-Process -FilePath $InstallerPath
+    }
     Write-Host ''
     Write-Host '  +--------------------------------------------------+' -ForegroundColor DarkGreen
     Write-Host "  |  Nazzel $Tag is ready to install!               |" -ForegroundColor Green

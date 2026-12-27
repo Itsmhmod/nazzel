@@ -712,6 +712,22 @@ export function renderDesktopAppHtml(token: string, version: string): string {
               </div>
             </div>
           </div>
+
+          <div class="support-card">
+            <div class="support-card-left">
+              <div class="support-heart" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <div>
+                <div class="pref-label" data-i18n="supportTitle">Support Nazzel Development</div>
+                <div class="pref-hint" data-i18n="supportHint">Nazzel is 100% free &amp; open source with zero ads. Your support keeps it fast and maintained.</div>
+              </div>
+            </div>
+            <div class="pref-ctrl">
+              <a class="btn btn-sm" href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" style="text-decoration:none" data-i18n="starGithubBtn">Star on GitHub</a>
+              <a class="btn btn-cta btn-sm" href="https://github.com/Itsmhmod/nazzel#support-nazzel" target="_blank" rel="noopener" style="text-decoration:none;height:32px" data-i18n="supportBtn">Support Project</a>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 2: APPEARANCE & LANGUAGE -->

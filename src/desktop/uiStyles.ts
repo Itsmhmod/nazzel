@@ -1662,6 +1662,39 @@ body.is-desktop #view-download.active {
 .engine-banner.ok { border-color: rgba(34, 197, 94, 0.35); background: linear-gradient(135deg, var(--surface) 0%, var(--success-soft) 100%); }
 .engine-banner.warn { border-color: rgba(245, 158, 11, 0.4); background: linear-gradient(135deg, var(--surface) 0%, var(--warning-soft) 100%); }
 
+.support-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 13px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+  margin-bottom: 14px;
+  transition: border-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+}
+.support-card:hover { border-color: rgba(56, 189, 248, 0.42); }
+.support-card-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.support-heart {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  color: #fb7185;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
 .dep-list-row {
   display: flex;
   align-items: center;
