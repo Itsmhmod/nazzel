@@ -951,12 +951,9 @@ document.getElementById('batchStartBtn').addEventListener('click', async () => {
   } catch (err) { toast(err.message, true); }
 });
 
-function formatBytesFromMeta(f, durationSec) {
+function formatBytesFromMeta(f) {
   if (!f) return { bytes: 0, exact: false };
   if (typeof f.filesize === 'number' && f.filesize > 0) return { bytes: f.filesize, exact: true };
-  if (typeof f.tbr === 'number' && f.tbr > 0 && typeof durationSec === 'number' && durationSec > 0) {
-    return { bytes: Math.round(((f.tbr * 1000) / 8) * durationSec), exact: false };
-  }
   return { bytes: 0, exact: false };
 }
 
@@ -973,10 +970,17 @@ function parseHeight(f) {
 }
 
 function buildVideoQualityTiers(formats, durationSec, isAr) {
+  void durationSec;
+  // Prefer audio streams with exact server-reported filesize so displayed MB matches downloaded MB
   const bestAudio = formats
     .filter(f => f.isAudioOnly)
-    .sort((a, b) => (b.tbr || 0) - (a.tbr || 0))[0];
-  const audioMeta = formatBytesFromMeta(bestAudio, durationSec);
+    .sort((a, b) => {
+      const aHas = a.filesize > 0 ? 1 : 0;
+      const bHas = b.filesize > 0 ? 1 : 0;
+      if (bHas !== aHas) return bHas - aHas;
+      return (b.tbr || 0) - (a.tbr || 0);
+    })[0];
+  const audioMeta = formatBytesFromMeta(bestAudio);
 
   const tierDefs = [
     { h: 2160, tag: '4K', cls: 't-accent', title: '4K Ultra HD', sub: '2160p' },
@@ -997,23 +1001,34 @@ function buildVideoQualityTiers(formats, durationSec, isAr) {
         const h = parseHeight(f);
         return h >= def.h - 40 && h <= def.h + 60;
       })
-      .sort((a, b) => (b.fps || 0) - (a.fps || 0) || (b.tbr || 0) - (a.tbr || 0));
+      .sort((a, b) => {
+        const aHas = a.filesize > 0 ? 1 : 0;
+        const bHas = b.filesize > 0 ? 1 : 0;
+        if (bHas !== aHas) return bHas - aHas;
+        return (b.fps || 0) - (a.fps || 0) || (b.tbr || 0) - (a.tbr || 0);
+      });
 
     if (exact.length > 0) {
       const top = exact[0];
-      const vMeta = formatBytesFromMeta(top, durationSec);
-      const totalBytes = vMeta.bytes > 0 ? (top.isVideoOnly ? vMeta.bytes + audioMeta.bytes : vMeta.bytes) : 0;
-      const isExact = vMeta.exact && (!top.isVideoOnly || audioMeta.exact || audioMeta.bytes === 0);
+      const vMeta = formatBytesFromMeta(top);
+      // Only show size when we have exact server-reported bytes for all parts being downloaded
+      const hasExactTotal = vMeta.exact && (!top.isVideoOnly || audioMeta.exact);
+      const totalBytes = hasExactTotal ? (top.isVideoOnly ? vMeta.bytes + audioMeta.bytes : vMeta.bytes) : 0;
       const fpsStr = top.fps && top.fps >= 50 ? ' · ' + Math.round(top.fps) + 'fps' : '';
       const codecStr = top.vcodec ? ' · ' + String(top.vcodec).split('.')[0].toUpperCase() : '';
+      // Download the exact stream whose size we measured, with safe fallback
+      const fallbackSel = 'bestvideo[height<=' + def.h + ']+bestaudio/best[height<=' + def.h + ']';
+      const exactSel = top.isVideoOnly && bestAudio
+        ? top.formatId + '+' + bestAudio.formatId + '/' + fallbackSel
+        : top.formatId + '/' + fallbackSel;
       tiers.push({
-        formatId: 'bestvideo[height<=' + def.h + ']+bestaudio/best[height<=' + def.h + ']',
+        formatId: exactSel,
         audioOnly: false,
         tag: def.tag,
         cls: def.cls,
         title: def.title,
         sub: def.sub + fpsStr + codecStr,
-        size: totalBytes > 0 ? (isExact ? '' : '~') + fmtBytes(totalBytes) : ''
+        size: totalBytes > 0 ? fmtBytes(totalBytes) : ''
       });
     }
   }
@@ -1027,13 +1042,13 @@ function buildVideoQualityTiers(formats, durationSec, isAr) {
   }
 
   tiers.push({
-    formatId: 'bestaudio/best',
+    formatId: bestAudio ? bestAudio.formatId + '/bestaudio/best' : 'bestaudio/best',
     audioOnly: true,
     tag: (state.pro.audioFormat || 'mp3').toUpperCase(),
     cls: 't-warn',
     title: isAr ? 'صوت فقط' : 'Audio Only',
     sub: bestAudio && bestAudio.tbr ? Math.round(bestAudio.tbr) + ' kbps' : (isAr ? 'أعلى نقاء' : 'Best audio'),
-    size: audioMeta.bytes > 0 ? (audioMeta.exact ? '' : '~') + fmtBytes(audioMeta.bytes) : ''
+    size: audioMeta.exact ? fmtBytes(audioMeta.bytes) : ''
   });
 
   return tiers;

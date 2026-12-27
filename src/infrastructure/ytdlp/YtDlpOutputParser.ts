@@ -85,7 +85,7 @@ export class YtDlpOutputParser {
             fps: f.fps || null,
             vcodec: f.vcodec === 'none' ? null : f.vcodec,
             acodec: f.acodec === 'none' ? null : f.acodec,
-            filesize: f.filesize || f.filesize_approx || null,
+            filesize: typeof f.filesize === 'number' && f.filesize > 0 ? f.filesize : null,
             tbr: f.tbr || null,
             note: f.format_note || null,
             isVideoOnly: f.acodec === 'none' && f.vcodec !== 'none',
