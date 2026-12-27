@@ -3,7 +3,8 @@
   "version": "0.2.0",
   "description": "Precision Open-Source Desktop Media Downloader & Offline FFmpeg Studio for Windows, macOS & Linux",
   "license": "MIT",
-  "author": "Nazzel Contributors",
+  "homepage": "https://itsmhmod.github.io/nazzel/",
+  "author": "Nazzel Contributors <nazzel@users.noreply.github.com>",
   "keywords": [
     "media",
     "downloader",
