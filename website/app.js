@@ -504,47 +504,178 @@ document.querySelectorAll('[data-st]').forEach((btn) => {
 });
 renderStudioStage('target');
 
-/* Cross-Platform Download Switcher */
+/* Cross-Platform Download Switcher — Live GitHub Releases Integration */
+const RELEASES_PAGE = 'https://github.com/Itsmhmod/nazzel/releases/latest';
+let liveRelease = { tag: 'v0.1.1', assets: [] };
+
+function findAsset(predicate) {
+  return (liveRelease.assets || []).find((a) => predicate(String(a.name || '').toLowerCase())) || null;
+}
+
+function fmtSizeMb(bytes) {
+  return bytes && bytes > 0 ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : '';
+}
+
 const OS_DATA = {
   win: {
-    en: { title: 'Nazzel for Windows (x64)', desc: 'Native Windows installer (NSIS) or zero-install Portable .exe with automatic yt-dlp & FFmpeg setup.', cmd: 'Nazzel-Windows-Setup.exe  ·  Nazzel-Windows-Portable.exe', btn: 'Download Windows Release (.exe)' },
-    ar: { title: 'Nazzel لنظام Windows (x64)', desc: 'مثبت ويندوز رسمي أو نسخة محمولة Portable بدون تثبيت مع إعداد تلقائي لـ yt-dlp و FFmpeg.', cmd: 'Nazzel-Windows-Setup.exe  ·  Nazzel-Windows-Portable.exe', btn: 'تحميل نسخة Windows (.exe)' },
+    en: {
+      title: 'Nazzel for Windows (x64)',
+      desc: 'Native Windows installer (NSIS) or zero-install Portable .exe with automatic yt-dlp & FFmpeg setup.',
+      buttons: () => {
+        const setup = findAsset((n) => n.includes('windows') && n.includes('setup') && n.endsWith('.exe'));
+        const portable = findAsset((n) => n.includes('windows') && n.includes('portable') && n.endsWith('.exe'));
+        return [
+          { label: 'Download Installer (.exe)', url: setup?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(setup?.size), primary: true },
+          { label: 'Download Portable (.exe)', url: portable?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(portable?.size), primary: false },
+        ];
+      },
+    },
+    ar: {
+      title: 'Nazzel لنظام Windows (x64)',
+      desc: 'مثبّت ويندوز رسمي أو نسخة محمولة Portable بدون تثبيت مع إعداد تلقائي لـ yt-dlp و FFmpeg.',
+      buttons: () => {
+        const setup = findAsset((n) => n.includes('windows') && n.includes('setup') && n.endsWith('.exe'));
+        const portable = findAsset((n) => n.includes('windows') && n.includes('portable') && n.endsWith('.exe'));
+        return [
+          { label: 'تحميل المثبّت (.exe)', url: setup?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(setup?.size), primary: true },
+          { label: 'تحميل النسخة المحمولة (Portable)', url: portable?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(portable?.size), primary: false },
+        ];
+      },
+    },
   },
   mac: {
-    en: { title: 'Nazzel for macOS (Apple Silicon & Intel)', desc: 'Native .dmg app bundle for M1/M2/M3/M4 & Intel Macs with automatic SHA-256 verified FFmpeg setup.', cmd: 'Nazzel-macOS-arm64.dmg  ·  Nazzel-macOS-x64.dmg', btn: 'Download macOS Release (.dmg)' },
-    ar: { title: 'Nazzel لنظام macOS (Apple Silicon و Intel)', desc: 'حزمة .dmg أصلية لأجهزة Apple Silicon و Intel مع تثبيت تلقائي لـ FFmpeg وتحقق SHA-256.', cmd: 'Nazzel-macOS-arm64.dmg  ·  Nazzel-macOS-x64.dmg', btn: 'تحميل نسخة macOS (.dmg)' },
+    en: {
+      title: 'Nazzel for macOS (Apple Silicon & Intel)',
+      desc: 'Native .dmg app bundle for M1/M2/M3/M4 & Intel Macs with automatic SHA-256 verified FFmpeg setup.',
+      buttons: () => {
+        const arm = findAsset((n) => n.includes('macos') && n.includes('arm64') && n.endsWith('.dmg'));
+        const x64 = findAsset((n) => n.includes('macos') && n.includes('x64') && n.endsWith('.dmg'));
+        return [
+          { label: 'Apple Silicon (.dmg)', url: arm?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(arm?.size), primary: true },
+          { label: 'Intel Mac (.dmg)', url: x64?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(x64?.size), primary: false },
+        ];
+      },
+    },
+    ar: {
+      title: 'Nazzel لنظام macOS (Apple Silicon و Intel)',
+      desc: 'حزمة .dmg أصلية لأجهزة Apple Silicon و Intel مع تثبيت تلقائي لـ FFmpeg وتحقق SHA-256.',
+      buttons: () => {
+        const arm = findAsset((n) => n.includes('macos') && n.includes('arm64') && n.endsWith('.dmg'));
+        const x64 = findAsset((n) => n.includes('macos') && n.includes('x64') && n.endsWith('.dmg'));
+        return [
+          { label: 'تحميل Apple Silicon (.dmg)', url: arm?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(arm?.size), primary: true },
+          { label: 'تحميل Intel Mac (.dmg)', url: x64?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(x64?.size), primary: false },
+        ];
+      },
+    },
   },
   linux: {
-    en: { title: 'Nazzel for Linux (x64)', desc: 'Universal AppImage and Debian/Ubuntu .deb package — works out of the box on Ubuntu, Fedora, Arch & more.', cmd: 'Nazzel-Linux-x64.AppImage  ·  Nazzel-Linux-x64.deb', btn: 'Download Linux Release' },
-    ar: { title: 'Nazzel لنظام Linux (x64)', desc: 'حزمة AppImage شاملة وملف .deb لـ Ubuntu و Debian و Fedora و Arch.', cmd: 'Nazzel-Linux-x64.AppImage  ·  Nazzel-Linux-x64.deb', btn: 'تحميل نسخة Linux' },
+    en: {
+      title: 'Nazzel for Linux (x64)',
+      desc: 'Universal AppImage and Debian/Ubuntu .deb package — works out of the box on Ubuntu, Fedora, Arch & more.',
+      buttons: () => {
+        const appimg = findAsset((n) => n.endsWith('.appimage'));
+        const deb = findAsset((n) => n.endsWith('.deb'));
+        const list = [
+          { label: 'Download AppImage', url: appimg?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(appimg?.size), primary: true },
+        ];
+        if (deb) {
+          list.push({ label: 'Download .deb (Ubuntu/Debian)', url: deb.browser_download_url, size: fmtSizeMb(deb.size), primary: false });
+        }
+        return list;
+      },
+    },
+    ar: {
+      title: 'Nazzel لنظام Linux (x64)',
+      desc: 'حزمة AppImage شاملة وملف .deb لـ Ubuntu و Debian و Fedora و Arch.',
+      buttons: () => {
+        const appimg = findAsset((n) => n.endsWith('.appimage'));
+        const deb = findAsset((n) => n.endsWith('.deb'));
+        const list = [
+          { label: 'تحميل AppImage', url: appimg?.browser_download_url || RELEASES_PAGE, size: fmtSizeMb(appimg?.size), primary: true },
+        ];
+        if (deb) {
+          list.push({ label: 'تحميل .deb (Ubuntu/Debian)', url: deb.browser_download_url, size: fmtSizeMb(deb.size), primary: false });
+        }
+        return list;
+      },
+    },
   },
   source: {
-    en: { title: 'Build Desktop App from Source', desc: 'Clone the MIT-licensed repository and launch Nazzel locally with Node.js 22+.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'View Source on GitHub' },
-    ar: { title: 'تشغيل وبناء البرنامج من المصدر', desc: 'انسخ المستودع مفتوح المصدر وشغّل Nazzel محليًا باستخدام Node.js 22+.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'تصفح الكود على GitHub' },
+    en: {
+      title: 'Build Desktop App from Source',
+      desc: 'Clone the MIT-licensed repository and launch Nazzel locally with Node.js 22+.',
+      cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop',
+      btn: 'View Source on GitHub',
+    },
+    ar: {
+      title: 'تشغيل وبناء البرنامج من المصدر',
+      desc: 'انسخ المستودع مفتوح المصدر وشغّل Nazzel محليًا باستخدام Node.js 22+.',
+      cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop',
+      btn: 'تصفح الكود على GitHub',
+    },
   },
 };
 
 function renderOsTab(osKey) {
   activeOs = osKey;
   const d = OS_DATA[osKey][currentLang];
+  const sums = findAsset((n) => n.includes('sha256'));
+  const sumsLink = sums?.browser_download_url || RELEASES_PAGE;
+
+  if (d.cmd) {
+    document.getElementById('osContent').innerHTML = `
+      <div class="os-card-inner">
+        <h3 style="font-size:18px;font-weight:800">${d.title}</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:4px">${d.desc}</p>
+        <div class="os-cmd-box" dir="ltr">
+          <code>${d.cmd}</code>
+          <button class="cli-copy-btn" id="copyOsCmdBtn">${currentLang === 'ar' ? 'نسخ' : 'Copy'}</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px">
+          <a href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" class="btn-primary">${d.btn}</a>
+          <span style="font-size:12px;color:var(--muted)">MIT Open Source · Node.js 22+</span>
+        </div>
+      </div>`;
+    document.getElementById('copyOsCmdBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(d.cmd).catch(() => {});
+      document.getElementById('copyOsCmdBtn').textContent = currentLang === 'ar' ? 'تم!' : 'Copied!';
+    });
+    return;
+  }
+
+  const btns = d.buttons();
   document.getElementById('osContent').innerHTML = `
     <div class="os-card-inner">
-      <h3 style="font-size:18px;font-weight:800">${d.title}</h3>
-      <p style="font-size:13.5px;color:var(--muted);margin-top:4px">${d.desc}</p>
-      <div class="os-cmd-box" dir="ltr">
-        <code>${d.cmd}</code>
-        <button class="cli-copy-btn" id="copyOsCmdBtn">${currentLang === 'ar' ? 'نسخ' : 'Copy'}</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <h3 style="font-size:18px;font-weight:800">${d.title}</h3>
+        <span style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.14);color:#38bdf8">${liveRelease.tag}</span>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px">
-        <a href="https://github.com/Itsmhmod/nazzel/releases" target="_blank" rel="noopener" class="btn-primary">${d.btn}</a>
-        <span style="font-size:12px;color:var(--muted)">✓ SHA-256 Verified · MIT License</span>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:6px">${d.desc}</p>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px">
+        ${btns
+          .map(
+            (b) =>
+              `<a href="${b.url}" target="_blank" rel="noopener" class="${b.primary ? 'btn-primary' : 'btn-secondary'}">${b.label}${b.size ? ` <span style="opacity:0.72;font-size:12px">(${b.size})</span>` : ''}</a>`,
+          )
+          .join('')}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08)">
+        <a href="${sumsLink}" target="_blank" rel="noopener" style="font-size:12px;color:var(--muted);text-decoration:underline">✓ DESKTOP_SHA256SUMS.txt</a>
+        <a href="${RELEASES_PAGE}" target="_blank" rel="noopener" style="font-size:12px;color:var(--muted)">${currentLang === 'ar' ? 'عرض كل الإصدارات على GitHub ←' : 'All releases on GitHub →'}</a>
       </div>
     </div>`;
-  document.getElementById('copyOsCmdBtn').addEventListener('click', async () => {
-    await navigator.clipboard.writeText(d.cmd).catch(() => {});
-    document.getElementById('copyOsCmdBtn').textContent = currentLang === 'ar' ? 'تم!' : 'Copied!';
-  });
 }
+
+fetch('https://api.github.com/repos/Itsmhmod/nazzel/releases/latest')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((data) => {
+    if (data && data.tag_name) {
+      liveRelease = { tag: data.tag_name, assets: Array.isArray(data.assets) ? data.assets : [] };
+      renderOsTab(activeOs);
+    }
+  })
+  .catch(() => {});
 document.querySelectorAll('[data-os]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-os]').forEach((b) => b.classList.toggle('active', b === btn));
