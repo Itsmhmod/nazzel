@@ -175,7 +175,7 @@ export class DependencyManager implements IDependencyManager {
     } else if (os.platform() === 'darwin') {
       assetName = 'yt-dlp_macos';
     } else {
-      assetName = 'yt-dlp_linux';
+      assetName = os.arch() === 'arm64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux';
     }
 
     const release = await GithubReleaseProvider.getLatestRelease('yt-dlp/yt-dlp');
@@ -240,12 +240,9 @@ export class DependencyManager implements IDependencyManager {
       platform = 'win64';
       ext = '.zip';
     } else if (os.platform() === 'darwin') {
-      throw new AppError(
-        'DEPENDENCY_INSTALL_FAILED',
-        'macOS managed FFmpeg installation is not supported by BtbN. Please install ffmpeg via Homebrew.',
-      );
+      return this.installFfmpegMacOS(onProgress);
     } else {
-      platform = 'linux64';
+      platform = os.arch() === 'arm64' ? 'linuxarm64' : 'linux64';
       ext = '.tar.xz';
     }
 
@@ -449,6 +446,96 @@ export class DependencyManager implements IDependencyManager {
     await this.fileSystem.delete(extractDir).catch(() => {});
 
     return true;
+  }
+
+  private async installFfmpegMacOS(
+    onProgress?: (name: string, downloaded: number, total: number | undefined) => void,
+  ): Promise<boolean> {
+    await this.fileSystem.ensureDir(this.managedBinDir);
+    const tempDir = path.join(this.managedBinDir, 'temp');
+    await this.fileSystem.ensureDir(tempDir);
+
+    const stageDir = path.join(tempDir, `ffmpeg-macos-${Date.now()}`);
+    await this.fileSystem.ensureDir(stageDir);
+
+    const downloader = new Downloader();
+
+    const fetchTool = async (tool: 'ffmpeg' | 'ffprobe'): Promise<string> => {
+      const infoRes = await fetch(`https://evermeet.cx/ffmpeg/info/${tool}/release`, {
+        headers: { 'User-Agent': 'Nazzel-Desktop' },
+      });
+      if (!infoRes.ok) {
+        throw new AppError(
+          'NETWORK_FAILURE',
+          `Failed to query macOS ${tool} metadata (HTTP ${infoRes.status})`,
+        );
+      }
+      const meta = (await infoRes.json()) as {
+        download?: { zip?: { url?: string } };
+        hash?: { sha256?: string };
+      };
+      const zipUrl = meta.download?.zip?.url;
+      const expectedSha = meta.hash?.sha256;
+      if (!zipUrl || !expectedSha) {
+        throw new AppError(
+          'DEPENDENCY_INSTALL_FAILED',
+          `Missing download URL or SHA-256 hash in macOS ${tool} release metadata`,
+        );
+      }
+
+      const zipPath = path.join(tempDir, `${tool}-macos.zip`);
+      await downloader.downloadFile({
+        url: zipUrl,
+        destination: zipPath,
+        expectedSha256: expectedSha,
+        onProgress: onProgress
+          ? (d: number, t: number | undefined) => onProgress(tool, d, t)
+          : undefined,
+      });
+
+      const extractDir = path.join(tempDir, `${tool}-macos-extract`);
+      await this.fileSystem.delete(extractDir).catch(() => {});
+      await SafeZipExtractor.extract({ sourceZip: zipPath, targetDir: extractDir });
+      await this.fileSystem.delete(zipPath).catch(() => {});
+
+      const extractedBin = path.join(extractDir, tool);
+      const binStat = await this.fileSystem.stat(extractedBin).catch(() => null);
+      if (!binStat || !binStat.isFile) {
+        await this.fileSystem.delete(extractDir).catch(() => {});
+        throw new AppError(
+          'DEPENDENCY_INSTALL_FAILED',
+          `macOS archive is missing executable: ${tool}`,
+        );
+      }
+
+      await this.runner.run({ bin: 'chmod', args: ['+x', extractedBin] });
+      const ver = await this.getVersion(extractedBin, ['-version']);
+      if (!ver) {
+        await this.fileSystem.delete(extractDir).catch(() => {});
+        throw new AppError(
+          'DEPENDENCY_INSTALL_FAILED',
+          `Downloaded macOS ${tool} binary failed execution test.`,
+        );
+      }
+
+      const stagedBin = path.join(stageDir, tool);
+      await this.fileSystem.move(extractedBin, stagedBin);
+      await this.fileSystem.delete(extractDir).catch(() => {});
+      return stagedBin;
+    };
+
+    try {
+      await fetchTool('ffmpeg');
+      await fetchTool('ffprobe');
+
+      const finalPkg = path.join(this.managedBinDir, 'ffmpeg_pkg');
+      const oldPkg = path.join(this.managedBinDir, 'ffmpeg_pkg.old');
+      await this.atomicSwap(stageDir, finalPkg, oldPkg);
+      return true;
+    } catch (err) {
+      await this.fileSystem.delete(stageDir).catch(() => {});
+      throw err;
+    }
   }
 
   private async atomicSwap(tempPath: string, finalPath: string, oldPath: string) {
@@ -757,6 +844,27 @@ export class DependencyManager implements IDependencyManager {
           };
         }
       }
+    }
+
+    // Electron / embedded Node runtime fallback
+    if (process.versions?.node && process.versions?.['electron']) {
+      const version = process.versions.node;
+      let isOutdated = false;
+      try {
+        const v = SemVer.parse(version);
+        const min = SemVer.parse(minVersion);
+        isOutdated = v.compare(min) < 0;
+      } catch {
+        isOutdated = false;
+      }
+      return {
+        name: 'node',
+        status: isOutdated ? 'outdated' : 'ok',
+        version,
+        path: process.execPath,
+        source: 'system',
+        minVersion,
+      };
     }
 
     return { name: 'node', status: 'missing', version: null, path: null, source: null, minVersion };

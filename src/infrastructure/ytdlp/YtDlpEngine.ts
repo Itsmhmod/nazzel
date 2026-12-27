@@ -58,9 +58,25 @@ export class YtDlpEngine implements IMediaEngine {
     const processArgs: any = {
       bin: ytdlpBin,
       args: isPlaylistUrl
-        ? ['--flat-playlist', '--dump-single-json', '--no-warnings', ...jsRuntimeArgs, '--', url]
-        : ['--dump-json', '--no-playlist', '--no-warnings', ...jsRuntimeArgs, '--', url],
-      timeoutMs: isPlaylistUrl ? 60000 : 30000,
+        ? [
+            '--flat-playlist',
+            '--dump-single-json',
+            '--no-warnings',
+            '--no-cache-dir',
+            ...jsRuntimeArgs,
+            '--',
+            url,
+          ]
+        : [
+            '--dump-json',
+            '--no-playlist',
+            '--no-warnings',
+            '--no-cache-dir',
+            ...jsRuntimeArgs,
+            '--',
+            url,
+          ],
+      timeoutMs: isPlaylistUrl ? 90000 : 60000,
     };
     if (signal !== undefined) {
       processArgs.signal = signal;
@@ -99,6 +115,7 @@ export class YtDlpEngine implements IMediaEngine {
 
     const args = [
       '--no-playlist',
+      '--no-cache-dir',
       '--continue',
       '--newline',
       '--progress',

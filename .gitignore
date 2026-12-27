@@ -24,17 +24,13 @@ Thumbs.db
 /test_timeout_old.exe
 /test_download.exe
 
-# Local specific
-commads.md
-*.zip
+# Local & temporary caches
 .agents/
 .gemini/
 .tmp/
+.npm-cache/
 logs_extracted/
 scratch/
-measure.py
-runner.mjs
-fetch-binaries.mjs
-nazzel_b2_release_engineering_report.md
+*.zip
 out/
 release/

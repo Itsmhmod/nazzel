@@ -487,8 +487,8 @@ function toast(msg, isErr = false) {
   el.className = 'toast' + (isErr ? ' err' : '');
   el.innerHTML = (isErr ? SVG.x : SVG.check) + '<span>' + esc(msg) + '</span>';
   wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; el.style.transition = 'all 0.2s'; }, 2600);
-  setTimeout(() => el.remove(), 2900);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(10px) scale(0.96)'; el.style.transition = 'all 0.32s cubic-bezier(0.16, 1, 0.3, 1)'; }, 2650);
+  setTimeout(() => el.remove(), 3020);
 }
 
 function notifyDesktop(title, body) {
@@ -574,12 +574,70 @@ function applyLang(lang) {
     else renderVideoCard();
   }
   if (state.view === 'settings') loadDoctor();
-  renderRecentShelf();
+  renderMergeList();
   renderJobs();
   renderHistory();
+  requestAnimationFrame(() => syncAllSliders(true));
+  setTimeout(() => syncAllSliders(true), 80);
 }
 document.getElementById('langToggleBtn').addEventListener('click', () => applyLang(state.lang === 'en' ? 'ar' : 'en'));
 document.querySelectorAll('[data-pick-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.pickLang)));
+
+// Sliding Pill Motion Engine (Rail + Segmented Controls)
+function syncRailIndicator(instant) {
+  const nav = document.getElementById('railNav');
+  const ind = document.getElementById('railIndicator');
+  if (!nav || !ind) return;
+  const active = nav.querySelector('.rail-btn.active');
+  if (!active) return;
+  if (instant) ind.style.transition = 'none';
+  const y = active.offsetTop;
+  ind.style.transform = 'translate3d(0, ' + y + 'px, 0)';
+  ind.classList.add('ready');
+  if (instant) {
+    void ind.offsetHeight;
+    ind.style.transition = '';
+  }
+}
+
+function syncSegSlider(seg, instant) {
+  if (!seg) return;
+  let slider = seg.querySelector(':scope > .seg-slider');
+  if (!slider) {
+    slider = document.createElement('span');
+    slider.className = 'seg-slider';
+    slider.setAttribute('aria-hidden', 'true');
+    seg.prepend(slider);
+    seg.classList.add('has-slider');
+  }
+  const active = seg.querySelector(':scope > .seg-item.active');
+  if (!active || !seg.offsetWidth) return;
+  const segRect = seg.getBoundingClientRect();
+  const actRect = active.getBoundingClientRect();
+  const x = actRect.left - segRect.left - 1;
+  const w = actRect.width;
+  if (instant) slider.style.transition = 'none';
+  slider.style.width = w + 'px';
+  slider.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+  slider.classList.add('ready');
+  if (instant) {
+    void slider.offsetHeight;
+    slider.style.transition = '';
+  }
+}
+
+function syncAllSliders(instant) {
+  syncRailIndicator(instant);
+  document.querySelectorAll('.seg').forEach(seg => syncSegSlider(seg, instant));
+}
+
+window.addEventListener('resize', () => syncAllSliders(true));
+document.addEventListener('click', (e) => {
+  const segItem = e.target && e.target.closest ? e.target.closest('.seg-item') : null;
+  if (segItem && segItem.parentElement && segItem.parentElement.classList.contains('seg')) {
+    requestAnimationFrame(() => syncSegSlider(segItem.parentElement, false));
+  }
+});
 
 // Settings Tabs
 function switchSettingsTab(tab) {
@@ -587,6 +645,7 @@ function switchSettingsTab(tab) {
   document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === 'st-' + tab));
   if (tab === 'engine') loadDoctor();
   if (tab === 'general') loadConfig();
+  requestAnimationFrame(() => syncAllSliders(false));
 }
 document.querySelectorAll('[data-settings-tab]').forEach(b => b.addEventListener('click', () => switchSettingsTab(b.dataset.settingsTab)));
 
@@ -598,6 +657,7 @@ function switchView(name) {
   if (name === 'history') { loadHistory(); loadStats(); }
   if (name === 'settings') { loadConfig(); loadDoctor(); }
   renderMiniBar();
+  requestAnimationFrame(() => syncAllSliders(false));
 }
 document.querySelectorAll('.rail-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 document.getElementById('railLogoBtn').addEventListener('click', () => switchView('download'));
@@ -609,8 +669,15 @@ document.querySelectorAll('[data-input-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
     state.inputMode = btn.dataset.inputMode;
     document.querySelectorAll('[data-input-mode]').forEach(b => b.classList.toggle('active', b.dataset.inputMode === state.inputMode));
-    document.getElementById('singleBox').style.display = state.inputMode === 'single' ? 'block' : 'none';
-    document.getElementById('batchBox').style.display = state.inputMode === 'batch' ? 'block' : 'none';
+    const sBox = document.getElementById('singleBox');
+    const bBox = document.getElementById('batchBox');
+    sBox.style.display = state.inputMode === 'single' ? 'block' : 'none';
+    bBox.style.display = state.inputMode === 'batch' ? 'block' : 'none';
+    const shown = state.inputMode === 'single' ? sBox : bBox;
+    shown.classList.remove('mode-animate');
+    void shown.offsetWidth;
+    shown.classList.add('mode-animate');
+    requestAnimationFrame(() => syncSegSlider(btn.parentElement, false));
   });
 });
 
@@ -732,7 +799,7 @@ clearUrlBtn.addEventListener('click', () => {
   updatePlatformBadge();
   state.media = null; document.getElementById('previewArea').innerHTML = '';
   document.getElementById('view-download').classList.remove('has-preview');
-  renderRecentShelf(); urlInput.focus();
+  urlInput.focus();
 });
 
 async function pasteToInput(autoAnalyze = false) {
@@ -796,7 +863,6 @@ async function analyzeCurrentUrl() {
   analyzeBtn.disabled = true;
   analyzeBtn.innerHTML = '<span class="spin"></span>';
   document.getElementById('view-download').classList.add('has-preview');
-  document.getElementById('recentShelf').style.display = 'none';
   const ps = document.getElementById('platformsStrip'), hf = document.getElementById('homeFooter');
   if (ps) ps.style.display = 'none';
   if (hf) hf.style.display = 'none';
@@ -830,12 +896,16 @@ async function analyzeCurrentUrl() {
     if (err && err.name === 'AbortError') {
       document.getElementById('previewArea').innerHTML = '';
       document.getElementById('view-download').classList.remove('has-preview');
-      renderRecentShelf();
+      const ps2 = document.getElementById('platformsStrip'), hf2 = document.getElementById('homeFooter');
+      if (ps2) ps2.style.display = 'flex';
+      if (hf2) hf2.style.display = 'flex';
       toast(state.lang === 'ar' ? 'تم إلغاء التحليل' : 'Analysis cancelled');
     } else {
       document.getElementById('previewArea').innerHTML = '';
       document.getElementById('view-download').classList.remove('has-preview');
-      renderRecentShelf();
+      const ps2 = document.getElementById('platformsStrip'), hf2 = document.getElementById('homeFooter');
+      if (ps2) ps2.style.display = 'flex';
+      if (hf2) hf2.style.display = 'flex';
       toast(err.message || 'Analysis failed', true);
     }
   } finally {
@@ -872,31 +942,6 @@ document.getElementById('batchStartBtn').addEventListener('click', async () => {
     switchView('queue');
   } catch (err) { toast(err.message, true); }
 });
-
-// Recent Downloads Shelf
-async function renderRecentShelf() {
-  const shelf = document.getElementById('recentShelf');
-  if (!shelf || state.media) { if (shelf) shelf.style.display = 'none'; return; }
-  try {
-    const { history } = await api('/api/history');
-    const recent = (history || []).filter(h => h.status === 'completed' && h.filePath).slice(0, 3);
-    if (!recent.length) { shelf.style.display = 'none'; return; }
-    shelf.style.display = 'block';
-    const isAr = state.lang === 'ar';
-    shelf.innerHTML =
-      '<div class="recent-head"><span>' + (isAr ? 'آخر التحميلات' : 'Recent Downloads') + '</span><button class="btn btn-ghost btn-sm" id="rcAllBtn">' + (isAr ? 'عرض السجل' : 'View all') + '</button></div>' +
-      '<div class="recent-row-list">' +
-        recent.map(r => {
-          const title = r.title && r.title !== 'Metadata Resolution Pending' ? r.title : r.url;
-          return '<div class="recent-item"><div style="min-width:0;flex:1"><div class="recent-name" dir="auto">' + esc(title) + '</div><div class="recent-meta">' + fmtBytes(r.fileSize) + '</div></div>' +
-            '<div style="display:flex;gap:5px"><button class="btn btn-icon" data-rc-play="' + esc(r.filePath) + '" title="Play">' + SVG.play + '</button><button class="btn btn-icon" data-rc-open="' + esc(r.filePath) + '" title="Folder">' + SVG.folder + '</button></div></div>';
-        }).join('') +
-      '</div>';
-    document.getElementById('rcAllBtn').addEventListener('click', () => switchView('history'));
-    shelf.querySelectorAll('[data-rc-play]').forEach(b => b.addEventListener('click', () => api('/api/open-file', { method: 'POST', body: JSON.stringify({ filePath: b.dataset.rcPlay }) })));
-    shelf.querySelectorAll('[data-rc-open]').forEach(b => b.addEventListener('click', () => api('/api/open-folder', { method: 'POST', body: JSON.stringify({ filePath: b.dataset.rcOpen }) })));
-  } catch { shelf.style.display = 'none'; }
-}
 
 function formatBytesFromMeta(f, durationSec) {
   if (!f) return { bytes: 0, exact: false };
@@ -1040,6 +1085,7 @@ function renderVideoCard() {
           '<input id="cardPrefixInput" type="text" value="' + esc(state.customPrefix) + '" placeholder="' + (isAr ? 'بادئة اسم اختيارية...' : 'Optional filename prefix...') + '" style="height:28px;padding:0 10px;font-size:12px;width:190px" />' +
         '</div>' +
         (state.showAllFormats ?
+          '<div class="streams-reveal">' +
           '<div style="padding:10px 18px 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">' +
             '<div class="seg">' +
               '<button class="seg-item ' + (state.formatFilter==='all'?'active':'') + '" data-sf="all">' + (isAr ? 'الكل' : 'All') + '</button>' +
@@ -1053,7 +1099,7 @@ function renderVideoCard() {
             const lbl = f.isAudioOnly ? (f.tbr ? Math.round(f.tbr) + 'k' : 'Audio') : ((f.resolution || f.note || f.formatId) + (f.fps && f.fps >= 50 ? ' ' + Math.round(f.fps) + 'fps' : ''));
             const estMeta = formatBytesFromMeta(f, m.duration);
             return '<div class="stream-row" data-pick="' + esc(f.formatId) + '" data-aud="' + (f.isAudioOnly ? '1' : '0') + '"><div style="display:flex;align-items:center;gap:8px">' + tag + '<strong style="font-size:12.5px">' + esc(lbl) + '</strong><span style="font-size:11px;color:var(--muted)">' + esc((f.ext||'').toUpperCase()) + '</span></div><span style="font-size:11.5px;color:var(--text-2);font-weight:600;font-variant-numeric:tabular-nums">' + (estMeta.bytes ? (estMeta.exact ? '' : '~') + fmtBytes(estMeta.bytes) : '—') + '</span></div>';
-          }).join('') + '</div>' : '') +
+          }).join('') + '</div></div>' : '') +
       '</div>' +
     '</div>';
 
@@ -1644,7 +1690,7 @@ function renderHistory() {
 }
 document.getElementById('historySearch').addEventListener('input', renderHistory);
 document.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => { state.historyFilter = b.dataset.hf; document.querySelectorAll('[data-hf]').forEach(x => x.classList.toggle('active', x.dataset.hf === state.historyFilter)); renderHistory(); }));
-document.getElementById('clearHistoryBtn').addEventListener('click', async () => { await api('/api/history', { method: 'DELETE' }); state.history = []; renderHistory(); loadStats(); renderRecentShelf(); toast('Cleared'); });
+document.getElementById('clearHistoryBtn').addEventListener('click', async () => { await api('/api/history', { method: 'DELETE' }); state.history = []; renderHistory(); loadStats(); toast('Cleared'); });
 
 // Settings & Doctor
 function syncSettingsSegs() {
@@ -1782,7 +1828,7 @@ function renderCmds() {
   cmdList.innerHTML = list.map((c, i) => '<button class="cmd-row" data-ci="' + i + '"><span>' + esc(c.l) + '</span><span class="kbd">' + esc(c.h) + '</span></button>').join('');
   cmdList.querySelectorAll('.cmd-row').forEach((el, i) => el.addEventListener('click', () => { closeCmd(); list[i].f(); }));
 }
-function openCmd() { cmdBg.classList.add('open'); cmdIn.value = ''; renderCmds(); cmdIn.focus(); }
+function openCmd() { cmdBg.classList.add('open'); cmdIn.value = ''; renderCmds(); requestAnimationFrame(() => cmdIn.focus()); }
 function closeCmd() { cmdBg.classList.remove('open'); }
 document.getElementById('openCmdBtn').addEventListener('click', openCmd);
 cmdBg.addEventListener('click', (e) => { if (e.target === cmdBg) closeCmd(); });
@@ -1833,13 +1879,16 @@ es.addEventListener('after_queue_triggered', (e) => {
 es.addEventListener('app_event', (e) => {
   const data = JSON.parse(e.data);
   state.jobs = data.jobs || []; renderJobs();
-  if (data.event?.type === 'DOWNLOAD_COMPLETED') { toast(state.lang === 'ar' ? 'اكتمل التحميل' : 'Download complete'); notifyDesktop('Nazzel', data.event.result?.filePath || 'Done'); loadStats(); renderRecentShelf(); }
+  if (data.event?.type === 'DOWNLOAD_COMPLETED') { toast(state.lang === 'ar' ? 'اكتمل التحميل' : 'Download complete'); notifyDesktop('Nazzel', data.event.result?.filePath || 'Done'); loadStats(); }
   else if (data.event?.type === 'DOWNLOAD_FAILED') { toast(data.event.error?.message || 'Failed', true); loadStats(); }
 });
 
 applyLang(state.lang);
 loadDoctor();
 renderJobs();
-renderRecentShelf();
+requestAnimationFrame(() => syncAllSliders(true));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => syncAllSliders(true));
+}
 `;
 }

@@ -26,7 +26,7 @@ jobs:
             extra_flags: --mac dmg --x64
           - os: ubuntu-latest
             platform: linux
-            extra_flags: --linux AppImage --x64
+            extra_flags: --linux AppImage deb --x64
 
     runs-on: ${{ matrix.os }}
 
@@ -47,6 +47,8 @@ jobs:
         run: npm run build
 
       - name: Package Native Desktop App (${{ matrix.platform }})
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx --yes electron-builder --config electron-builder.yml ${{ matrix.extra_flags }} --publish never
 
       - name: Upload Desktop artifacts
@@ -57,6 +59,7 @@ jobs:
             release/*.exe
             release/*.dmg
             release/*.AppImage
+            release/*.deb
           if-no-files-found: error
 
   publish-desktop-release:

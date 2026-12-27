@@ -61,7 +61,8 @@ export function renderDesktopAppHtml(token: string, version: string): string {
         <svg width="21" height="21" viewBox="0 0 64 64" fill="none"><path d="M32 14v24" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M20 29l12 12 12-12" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 49h32" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="14" r="5" fill="#38bdf8"/></svg>
       </div>
 
-      <nav class="rail-nav">
+      <nav class="rail-nav" id="railNav">
+        <span class="rail-indicator" id="railIndicator" aria-hidden="true"></span>
         <button class="rail-btn active" data-view="download">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span class="rail-tip" data-i18n="navDownload">Download</span>
@@ -187,7 +188,6 @@ export function renderDesktopAppHtml(token: string, version: string): string {
           </div>
         </div>
 
-        <div id="recentShelf" class="recent-wrap" style="display:none"></div>
         <div id="previewArea"></div>
       </section>
 
@@ -464,13 +464,15 @@ export function renderDesktopAppHtml(token: string, version: string): string {
             </div>
 
             <div class="target-size-bar" id="targetSizeBar">
-              <span style="font-size:12px;color:var(--muted);font-weight:600" data-i18n="targetMbLbl">Target Size:</span>
-              <button class="btn btn-sm" data-target-mb="8">8 MB (Discord)</button>
-              <button class="btn btn-sm" data-target-mb="16">16 MB (WhatsApp)</button>
-              <button class="btn btn-sm" data-target-mb="25">25 MB (Email)</button>
-              <div style="display:flex;align-items:center;gap:5px">
-                <input id="toolTargetMb" type="number" min="1" max="2000" value="10" style="width:74px;height:32px;text-align:center" />
-                <span style="font-size:12px;color:var(--muted);font-weight:600">MB</span>
+              <div class="target-size-inner">
+                <span style="font-size:12px;color:var(--muted);font-weight:600" data-i18n="targetMbLbl">Target Size:</span>
+                <button class="btn btn-sm" data-target-mb="8">8 MB (Discord)</button>
+                <button class="btn btn-sm" data-target-mb="16">16 MB (WhatsApp)</button>
+                <button class="btn btn-sm" data-target-mb="25">25 MB (Email)</button>
+                <div style="display:flex;align-items:center;gap:5px">
+                  <input id="toolTargetMb" type="number" min="1" max="2000" value="10" style="width:74px;height:32px;text-align:center" />
+                  <span style="font-size:12px;color:var(--muted);font-weight:600">MB</span>
+                </div>
               </div>
             </div>
 

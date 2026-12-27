@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Native Cross-Platform Desktop App**: Built a frameless Electron desktop shell for **Windows**, **macOS** (Apple Silicon & Intel), and **Linux** (`AppImage` & `.deb`) with system tray integration, native OS file/folder pickers, and maximized startup.
+- **Media Tools Studio (6 Offline Utilities)**:
+  - YouTube Playlist Length & Daily Study Calculator (1x–2x playback speeds).
+  - Transcript & Captions Extractor (clean AI-ready text & `.SRT`).
+  - Offline FFmpeg Converter with **Exact Target Size MB** presets (`8 MB Discord`, `16 MB WhatsApp`, `25 MB Email`, or custom MB), MP3 extraction, MP4 conversion, GIF creation, mute, `1.5x`/`2.0x` speed, and clip trimming.
+  - Lossless Video Merger (zero re-encoding).
+  - HD Cover & Thumbnail Grabber.
+  - FFprobe Media Inspector.
+- **Power-User Playlist Manager**: Custom range selector (`From → To`), title filter, invert/reverse order, numbered auto-folders (`01 - Title`) with live save-path preview, and strict FIFO queue ordering.
+- **Premium Motion System**: GPU-accelerated sliding rail indicator, horizontal sliding segmented controls, smooth open/close Command Palette (`Ctrl+K`), CSS Grid accordion for Target Size, staggered quality cards, smooth theme cross-fades, and `prefers-reduced-motion` support.
+- **3 Harmonized Themes & Full Arabic RTL**: Instant switching between **Obsidian Dark**, **Midnight Slate**, and **Snow Light**, plus full English (`LTR`) and Arabic (`RTL`) localization.
+- **Cross-Platform Self-Healing Engine**: Auto-installation and SHA-256 verification for `yt-dlp`, `FFmpeg`, `FFprobe`, and `Deno` on Windows, macOS (`evermeet.cx`), and Linux (`x64` & `arm64`), with one-click **Auto-Fix All**.
+
+### Changed
+- Streamlined the Home screen by removing the redundant `Recent Downloads` shelf (full history lives in the dedicated History tab) and optically centering the hero across compact and maximized windows.
+- Hardened `YtDlpEngine` with `--no-cache-dir` and extended metadata analysis timeouts (`60s` video / `90s` playlist).
+
+### Removed
+- Removed legacy CLI, Ink TUI, Node SEA packaging scripts, and static landing page files to focus 100% on the native desktop application.
+
 ## [0.1.1] - 2026-12-25
 
 ### Added

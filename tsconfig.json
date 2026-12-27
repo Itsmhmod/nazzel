@@ -20,15 +20,13 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
     "paths": {
       "@nazzel/domain/*": ["./src/domain/*"],
       "@nazzel/shared/*": ["./src/shared/*"],
       "@nazzel/config/*": ["./src/config/*"],
       "@nazzel/application/*": ["./src/application/*"],
       "@nazzel/infrastructure/*": ["./src/infrastructure/*"],
-      "@nazzel/ui/*": ["./src/ui/*"]
+      "@nazzel/desktop/*": ["./src/desktop/*"]
     }
   },
   "include": ["src/**/*"],

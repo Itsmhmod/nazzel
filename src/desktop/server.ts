@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as fsp from 'fs/promises';
 import * as crypto from 'crypto';
 import { spawn, execFile } from 'child_process';
-import type { CompositionRoot } from '../cli/CompositionRoot.js';
+import type { CompositionRoot } from './CompositionRoot.js';
 import type { AppEvent } from '@nazzel/domain/events.js';
 import type { IDownloadRequest, DependencyName } from '@nazzel/domain/types.js';
 import { NAZZEL_VERSION } from '@nazzel/shared/version.js';
@@ -352,7 +352,6 @@ function createDesktopShortcut(): Promise<string> {
       reject(new Error('Desktop shortcut creation is currently supported on Windows'));
       return;
     }
-    const cliEntry = path.resolve(process.cwd(), 'dist', 'cli', 'index.js').replace(/'/g, "''");
     const workDir = process.cwd().replace(/'/g, "''");
     const psScript = `
       Add-Type -AssemblyName System.Drawing
@@ -388,15 +387,9 @@ function createDesktopShortcut(): Promise<string> {
       $s = $ws.CreateShortcut($lnkPath)
       $electronExe = Join-Path '${workDir}' 'node_modules\\electron\\dist\\electron.exe'
       $electronMain = Join-Path '${workDir}' 'electron\\main.cjs'
-      if ((Test-Path $electronExe) -and (Test-Path $electronMain)) {
-        $s.TargetPath = $electronExe
-        $s.Arguments = ('"' + $electronMain + '"')
-        $s.WindowStyle = 1
-      } else {
-        $s.TargetPath = 'node.exe'
-        $s.Arguments = '"${cliEntry}" ui'
-        $s.WindowStyle = 7
-      }
+      $s.TargetPath = $electronExe
+      $s.Arguments = ('"' + $electronMain + '"')
+      $s.WindowStyle = 1
       $s.WorkingDirectory = '${workDir}'
       $s.Description = 'Nazzel Media Downloader'
       if (Test-Path $icoPath) { $s.IconLocation = "$icoPath,0" }

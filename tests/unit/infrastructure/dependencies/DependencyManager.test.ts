@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DependencyManager } from '../../../../src/infrastructure/dependencies/DependencyManager.js';
 import { GithubReleaseProvider } from '../../../../src/infrastructure/dependencies/GithubReleaseProvider.js';
+import { Downloader } from '../../../../src/infrastructure/dependencies/Downloader.js';
+import { SafeZipExtractor } from '../../../../src/infrastructure/dependencies/SafeZipExtractor.js';
 
 import type { IProcessRunner } from '../../../../src/application/interfaces/IProcessRunner.js';
 import type { IFileSystem } from '../../../../src/application/interfaces/IFileSystem.js';
@@ -242,14 +244,48 @@ describe('DependencyManager', () => {
       });
     });
 
-    it('fails on macOS', async () => {
+    it('installs ffmpeg and ffprobe on macOS via evermeet metadata with SHA-256', async () => {
       (manager as any).isWindows = false;
       const originalPlatform = process.platform;
-      Object.defineProperty(process, 'platform', { value: 'darwin' });
-      await expect(manager.install('ffmpeg')).rejects.toThrow(
-        'macOS managed FFmpeg installation is not supported by BtbN. Please install ffmpeg via Homebrew.',
-      );
-      Object.defineProperty(process, 'platform', { value: originalPlatform });
+      const originalFetch = global.fetch;
+      Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
+
+      try {
+        global.fetch = vi.fn().mockImplementation(async (url: string) => ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            download: {
+              zip: {
+                url: url.includes('ffprobe')
+                  ? 'https://evermeet.cx/ffmpeg/ffprobe-7.1.zip'
+                  : 'https://evermeet.cx/ffmpeg/ffmpeg-7.1.zip',
+              },
+            },
+            hash: { sha256: 'deadbeef1234567890' },
+          }),
+        })) as any;
+
+        fileSystem.stat.mockResolvedValue({
+          isFile: true,
+          isDirectory: false,
+          size: 1024,
+          mtime: new Date(),
+        });
+        runner.run.mockResolvedValue({
+          exitCode: 0,
+          stdout: 'ffmpeg version 7.1',
+          stderr: '',
+        });
+
+        const ok = await manager.install('ffmpeg');
+        expect(ok).toBe(true);
+        expect(Downloader.prototype.downloadFile).toHaveBeenCalledTimes(2);
+        expect(SafeZipExtractor.extract).toHaveBeenCalledTimes(2);
+      } finally {
+        global.fetch = originalFetch;
+        Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true });
+      }
     });
 
     it('fails closed if checksum manifest is missing for ffmpeg', async () => {

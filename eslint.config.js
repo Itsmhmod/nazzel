@@ -1,21 +1,25 @@
 // @ts-check
 import tseslint from 'typescript-eslint';
-import reactPlugin from 'eslint-plugin-react';
-import reactHooksPlugin from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
   // --- Global ignores ---
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'eslint.config.js', 'vitest.config.ts'],
+    ignores: [
+      'dist/**',
+      'release/**',
+      'electron/**',
+      'node_modules/**',
+      'coverage/**',
+      'eslint.config.js',
+      'vitest.config.ts',
+    ],
   },
 
   // --- Base TypeScript rules for source and tests ---
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+    files: ['src/**/*.ts', 'tests/**/*.ts'],
     plugins: {
       '@typescript-eslint': tseslint.plugin,
-      react: reactPlugin,
-      'react-hooks': reactHooksPlugin,
     },
     languageOptions: {
       parser: tseslint.parser,
@@ -23,9 +27,6 @@ export default tseslint.config(
         project: './tsconfig.test.json',
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    settings: {
-      react: { version: '18' },
     },
     rules: {
       // --- TypeScript strict rules ---
@@ -36,11 +37,6 @@ export default tseslint.config(
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/await-thenable': 'error',
 
-      // --- React rules ---
-      'react/react-in-jsx-scope': 'off',
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-
       // --- Security rules ---
       'no-eval': 'error',
       'no-new-func': 'error',
@@ -49,91 +45,138 @@ export default tseslint.config(
       'no-console': 'error',
       'prefer-const': 'error',
       'no-var': 'error',
-      'eqeqeq': ['error', 'always'],
-      'curly': ['error', 'all'],
+      eqeqeq: ['error', 'always'],
+      curly: ['error', 'all'],
     },
   },
 
-  // --- Additional strict rules for src/ only (not tests) ---
+  // --- Strict Clean Architecture layer boundaries for src/ ---
   {
-    files: ['src/domain/**/*.{ts,tsx}'],
+    files: ['src/domain/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{
-          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**', '@nazzel/config/**'],
-          message: 'Domain layer must not depend on other layers.'
-        },
+      'no-restricted-imports': [
+        'error',
         {
-          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**', '../config/**', '../../**'],
-          message: 'Domain layer must not depend on other layers (relative).'
-        }]
-      }]
-    }
+          patterns: [
+            {
+              group: [
+                '@nazzel/application/**',
+                '@nazzel/infrastructure/**',
+                '@nazzel/desktop/**',
+                '@nazzel/config/**',
+              ],
+              message: 'Domain layer must not depend on other layers.',
+            },
+            {
+              group: [
+                '../application/**',
+                '../infrastructure/**',
+                '../desktop/**',
+                '../config/**',
+                '../../**',
+              ],
+              message: 'Domain layer must not depend on other layers (relative).',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
-    files: ['src/application/**/*.{ts,tsx}'],
+    files: ['src/application/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{
-          group: ['@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**'],
-          message: 'Application layer must not depend on Infrastructure/CLI/TUI.'
-        },
+      'no-restricted-imports': [
+        'error',
         {
-          group: ['../infrastructure/**', '../cli/**', '../tui/**'],
-          message: 'Application layer must not depend on Infrastructure/CLI/TUI.'
-        }]
-      }]
-    }
+          patterns: [
+            {
+              group: ['@nazzel/infrastructure/**', '@nazzel/desktop/**'],
+              message: 'Application layer must not depend on Infrastructure or Desktop.',
+            },
+            {
+              group: ['../infrastructure/**', '../desktop/**'],
+              message: 'Application layer must not depend on Infrastructure or Desktop.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
-    files: ['src/shared/**/*.{ts,tsx}'],
+    files: ['src/shared/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{
-          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**', '@nazzel/config/**'],
-          message: 'Shared layer must only depend on domain.'
-        },
+      'no-restricted-imports': [
+        'error',
         {
-          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**', '../config/**', '../../**'],
-          message: 'Shared layer must only depend on domain (relative).'
-        }]
-      }]
-    }
+          patterns: [
+            {
+              group: [
+                '@nazzel/application/**',
+                '@nazzel/infrastructure/**',
+                '@nazzel/desktop/**',
+                '@nazzel/config/**',
+              ],
+              message: 'Shared layer must only depend on domain.',
+            },
+            {
+              group: [
+                '../application/**',
+                '../infrastructure/**',
+                '../desktop/**',
+                '../config/**',
+                '../../**',
+              ],
+              message: 'Shared layer must only depend on domain (relative).',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
-    files: ['src/config/**/*.{ts,tsx}'],
+    files: ['src/config/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{
-          group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/cli/**', '@nazzel/tui/**'],
-          message: 'Config layer must not depend on application/infrastructure.'
-        },
+      'no-restricted-imports': [
+        'error',
         {
-          group: ['../application/**', '../infrastructure/**', '../cli/**', '../tui/**'],
-          message: 'Config layer must not depend on application/infrastructure.'
-        }]
-      }]
-    }
+          patterns: [
+            {
+              group: ['@nazzel/application/**', '@nazzel/infrastructure/**', '@nazzel/desktop/**'],
+              message: 'Config layer must not depend on application/infrastructure/desktop.',
+            },
+            {
+              group: ['../application/**', '../infrastructure/**', '../desktop/**'],
+              message: 'Config layer must not depend on application/infrastructure/desktop.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
-    files: ['src/infrastructure/**/*.{ts,tsx}'],
+    files: ['src/infrastructure/**/*.ts'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{
-          group: ['@nazzel/cli/**', '@nazzel/tui/**'],
-          message: 'Infrastructure layer must not depend on CLI/TUI.'
-        },
+      'no-restricted-imports': [
+        'error',
         {
-          group: ['../cli/**', '../tui/**'],
-          message: 'Infrastructure layer must not depend on CLI/TUI.'
-        }]
-      }]
-    }
+          patterns: [
+            {
+              group: ['@nazzel/desktop/**'],
+              message: 'Infrastructure layer must not depend on Desktop.',
+            },
+            {
+              group: ['../desktop/**'],
+              message: 'Infrastructure layer must not depend on Desktop.',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   // --- Relaxed rules for test files ---
   {
-    files: ['tests/**/*.{ts,tsx}'],
+    files: ['tests/**/*.ts'],
     rules: {
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/no-explicit-any': 'off',

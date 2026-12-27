@@ -1,6 +1,32 @@
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell, dialog } = require('electron');
+
+// Ensure macOS & Linux GUI-launched Electron apps inherit standard user/Homebrew binary paths
+if (process.platform !== 'win32') {
+  const extraPaths = [
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    '/usr/bin',
+    '/bin',
+    path.join(os.homedir(), '.local', 'bin'),
+  ];
+  const current = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const p of extraPaths) {
+    if (!current.includes(p)) {
+      current.push(p);
+    }
+  }
+  process.env.PATH = current.join(path.delimiter);
+}
+
+process.on('uncaughtException', (err) => {
+  process.stderr.write(`[Nazzel] Uncaught error: ${err?.stack || err}\n`);
+});
+process.on('unhandledRejection', (reason) => {
+  process.stderr.write(`[Nazzel] Unhandled rejection: ${reason}\n`);
+});
 
 let mainWindow = null;
 let tray = null;
@@ -28,7 +54,7 @@ function createAppIcon() {
 
 async function bootBackendServer() {
   const rootPath = pathToFileURL(
-    path.resolve(__dirname, '..', 'dist', 'cli', 'CompositionRoot.js'),
+    path.resolve(__dirname, '..', 'dist', 'desktop', 'CompositionRoot.js'),
   ).href;
   const serverPath = pathToFileURL(
     path.resolve(__dirname, '..', 'dist', 'desktop', 'server.js'),
@@ -54,10 +80,11 @@ async function bootBackendServer() {
 
 function createMainWindow(appUrl, icon) {
   const win = new BrowserWindow({
-    width: 1220,
-    height: 800,
+    width: 1280,
+    height: 820,
     minWidth: 920,
     minHeight: 620,
+    center: true,
     title: 'Nazzel',
     backgroundColor: '#09090b',
     frame: false,
@@ -80,11 +107,13 @@ function createMainWindow(appUrl, icon) {
   });
 
   win.once('ready-to-show', () => {
+    win.maximize();
     win.show();
   });
 
   win.on('close', (e) => {
-    if (!isQuitting && tray) {
+    // On Windows/macOS hide to tray when tray exists; on Linux quit cleanly so GNOME users aren't stuck
+    if (!isQuitting && tray && process.platform !== 'linux') {
       e.preventDefault();
       win.hide();
     }
@@ -148,7 +177,7 @@ if (!gotLock) {
     else mainWindow.maximize();
   });
   ipcMain.on('nazzel:close', () => {
-    if (tray) mainWindow?.hide();
+    if (tray && process.platform !== 'linux') mainWindow?.hide();
     else {
       isQuitting = true;
       app.quit();
@@ -201,7 +230,16 @@ if (!gotLock) {
     serverHandle = await bootBackendServer();
     process.stdout.write(`Nazzel Native Desktop App running at ${serverHandle.url}\n`);
     mainWindow = createMainWindow(serverHandle.url, icon);
-    setupTray(icon);
+    if (process.platform !== 'linux') {
+      setupTray(icon);
+    }
+  });
+
+  app.on('activate', () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
   });
 
   app.on('before-quit', async () => {

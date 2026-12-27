@@ -15,14 +15,13 @@ If you discover a security vulnerability in Nazzel, please report it privately b
 
 We aim to respond to security reports within 72 hours.
 
-## Release Verification and Provenance
+## Desktop Application & Release Security
 
-Nazzel takes the security of its standalone binary releases seriously.
+Nazzel is designed with defense-in-depth across its desktop runtime, local backend, and release pipeline:
 
-1. **Checksum Verification**: Every release includes a `SHA256SUMS` file containing the SHA-256 hashes of all released artifacts. The official installation scripts automatically verify this checksum before installing the binary.
-2. **Build Provenance**: All artifacts are built using GitHub Actions on GitHub-hosted native runners. We generate SLSA build provenance attestations for every artifact via `actions/attest-build-provenance`, binding the compiled binaries strictly to the workflow and commit that produced them.
-3. **No Embedded Secrets**: The release artifacts, including the Single Executable Applications (SEA), are audited to ensure no development credentials, `.env` files, or configuration secrets are included.
-4. **Update Trust Model**: Updates must always trace back to an official GitHub Release from this repository and must pass SHA-256 integrity validation. Do not install binaries from untrusted forks or third-party mirrors.
-5. **Atomic Self-Update**: The `nazzel update` command verifies the exact matching artifact for your operating system and architecture. It will not overwrite your active binary unless the downloaded temporary binary matches the official GitHub release SHA-256 checksum exactly, and the resulting file runs correctly.
-6. **Downgrade Protection**: The updater prevents accidental silent downgrades. Prereleases are also ignored by default unless explicitly requested.
-7. **Safe Rollbacks**: If a binary update fails validation after replacement, the updater immediately rolls back to your previous working version.
+1. **Electron Renderer Isolation**: The desktop window runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`, exposing only a minimal IPC bridge via `electron/preload.cjs`. External links are denied from spawning app windows and safely handed off to the OS browser.
+2. **Authenticated Loopback API**: The local desktop backend binds exclusively to `127.0.0.1` and requires a per-session random `X-Nazzel-Token` header on all API and SSE requests.
+3. **Safe Process Execution**: All external binary invocations (`yt-dlp`, `ffmpeg`, `ffprobe`) execute with `shell: false`, explicit argument arrays, and `--` option-injection sentinels.
+4. **Output Path Confinement**: Download and conversion destinations are canonicalized and confined to authorized directories to prevent path-traversal and sibling-prefix escapes.
+5. **Checksum-Verified Dependencies & Releases**: Auto-installed tools (`yt-dlp`, `FFmpeg`, `FFprobe`, `Deno`) and official desktop installers (`DESKTOP_SHA256SUMS.txt`) are verified with SHA-256 checksums before activation.
+6. **No Embedded Secrets**: Release builds are produced on GitHub-hosted native runners with zero embedded credentials, `.env` files, or telemetry.

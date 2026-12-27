@@ -40,14 +40,8 @@ jobs:
       - name: Build Source
         run: npm run build
 
-      - name: Unit Tests
+      - name: Unit & Architecture Tests
         run: npm run test:unit
-
-      - name: TUI Tests
-        run: npm run test:tui
 
       - name: Integration Tests
         run: npm run test:int
-
-      - name: Bundle Build
-        run: npm run bundle

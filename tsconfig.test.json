@@ -11,7 +11,7 @@
       "@nazzel/config/*": ["./src/config/*"],
       "@nazzel/application/*": ["./src/application/*"],
       "@nazzel/infrastructure/*": ["./src/infrastructure/*"],
-      "@nazzel/ui/*": ["./src/ui/*"]
+      "@nazzel/desktop/*": ["./src/desktop/*"]
     }
   },
   "include": ["src/**/*", "tests/**/*", "vitest.config.ts"],
