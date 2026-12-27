@@ -277,7 +277,7 @@ If Nazzel saves you time, you can support ongoing development directly:
 | **Binance Pay (UID)** | Global (`0%` fees) | `1079524436` |
 | **Vodafone Cash** | Egypt (Instant) | `01022429669` |
 
-Or use the one-click copy cards on **[itsmhmod.github.io/nazzel/#support](https://itsmhmod.github.io/nazzel/#support)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!
+Or visit the dedicated Support page at **[itsmhmod.github.io/nazzel/support.html](https://itsmhmod.github.io/nazzel/support.html)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!
 
 ---
 

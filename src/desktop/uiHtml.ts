@@ -725,7 +725,7 @@ export function renderDesktopAppHtml(token: string, version: string): string {
             </div>
             <div class="pref-ctrl">
               <a class="btn btn-sm" href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" style="text-decoration:none" data-i18n="starGithubBtn">Star on GitHub</a>
-              <a class="btn btn-cta btn-sm" href="https://itsmhmod.github.io/nazzel/#support" target="_blank" rel="noopener" style="text-decoration:none;height:32px" data-i18n="supportBtn">Support Project</a>
+              <a class="btn btn-cta btn-sm" href="https://itsmhmod.github.io/nazzel/support.html" target="_blank" rel="noopener" style="text-decoration:none;height:32px" data-i18n="supportBtn">Support Project</a>
             </div>
           </div>
         </div>
