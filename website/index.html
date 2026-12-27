@@ -80,9 +80,14 @@
         </a>
       </div>
 
-      <!-- Native Desktop Trust Strip -->
+      <!-- One-Line SHA-256 Verified Desktop Installer -->
       <div class="cli-pill reveal" dir="ltr">
-        <code id="heroCliCode">Windows (.exe) · macOS (.dmg) · Linux (AppImage / .deb) · SHA-256 Verified · MIT</code>
+        <span class="cli-prompt">$</span>
+        <code id="heroCliCode">irm https://itsmhmod.github.io/nazzel/install.ps1 | iex</code>
+        <button class="cli-copy-btn" id="copyHeroCliBtn" title="Copy command">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyHeroCliLbl">Copy</span>
+        </button>
       </div>
 
       <!-- Interactive Try-It Scenario Selector -->

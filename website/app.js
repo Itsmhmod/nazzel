@@ -521,6 +521,7 @@ const OS_DATA = {
     en: {
       title: 'Nazzel for Windows (x64)',
       desc: 'Native Windows installer (NSIS) or zero-install Portable .exe with automatic yt-dlp & FFmpeg setup.',
+      installCmd: 'irm https://itsmhmod.github.io/nazzel/install.ps1 | iex',
       buttons: () => {
         const setup = findAsset((n) => n.includes('windows') && n.includes('setup') && n.endsWith('.exe'));
         const portable = findAsset((n) => n.includes('windows') && n.includes('portable') && n.endsWith('.exe'));
@@ -533,6 +534,7 @@ const OS_DATA = {
     ar: {
       title: 'Nazzel لنظام Windows (x64)',
       desc: 'مثبّت ويندوز رسمي أو نسخة محمولة Portable بدون تثبيت مع إعداد تلقائي لـ yt-dlp و FFmpeg.',
+      installCmd: 'irm https://itsmhmod.github.io/nazzel/install.ps1 | iex',
       buttons: () => {
         const setup = findAsset((n) => n.includes('windows') && n.includes('setup') && n.endsWith('.exe'));
         const portable = findAsset((n) => n.includes('windows') && n.includes('portable') && n.endsWith('.exe'));
@@ -547,6 +549,7 @@ const OS_DATA = {
     en: {
       title: 'Nazzel for macOS (Apple Silicon & Intel)',
       desc: 'Native .dmg app bundle for M1/M2/M3/M4 & Intel Macs with automatic SHA-256 verified FFmpeg setup.',
+      installCmd: 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash',
       buttons: () => {
         const arm = findAsset((n) => n.includes('macos') && n.includes('arm64') && n.endsWith('.dmg'));
         const x64 = findAsset((n) => n.includes('macos') && n.includes('x64') && n.endsWith('.dmg'));
@@ -559,6 +562,7 @@ const OS_DATA = {
     ar: {
       title: 'Nazzel لنظام macOS (Apple Silicon و Intel)',
       desc: 'حزمة .dmg أصلية لأجهزة Apple Silicon و Intel مع تثبيت تلقائي لـ FFmpeg وتحقق SHA-256.',
+      installCmd: 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash',
       buttons: () => {
         const arm = findAsset((n) => n.includes('macos') && n.includes('arm64') && n.endsWith('.dmg'));
         const x64 = findAsset((n) => n.includes('macos') && n.includes('x64') && n.endsWith('.dmg'));
@@ -573,6 +577,7 @@ const OS_DATA = {
     en: {
       title: 'Nazzel for Linux (x64)',
       desc: 'Universal AppImage and Debian/Ubuntu .deb package — works out of the box on Ubuntu, Fedora, Arch & more.',
+      installCmd: 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash',
       buttons: () => {
         const appimg = findAsset((n) => n.endsWith('.appimage'));
         const deb = findAsset((n) => n.endsWith('.deb'));
@@ -588,6 +593,7 @@ const OS_DATA = {
     ar: {
       title: 'Nazzel لنظام Linux (x64)',
       desc: 'حزمة AppImage شاملة وملف .deb لـ Ubuntu و Debian و Fedora و Arch.',
+      installCmd: 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash',
       buttons: () => {
         const appimg = findAsset((n) => n.endsWith('.appimage'));
         const deb = findAsset((n) => n.endsWith('.deb'));
@@ -660,11 +666,30 @@ function renderOsTab(osKey) {
           )
           .join('')}
       </div>
+      ${
+        d.installCmd
+          ? `<div style="margin-top:16px">
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${currentLang === 'ar' ? 'أو ثبّته بسطر واحد من الـ Terminal (مع تحقق SHA-256):' : 'Or install via one-line terminal command (SHA-256 verified):'}</div>
+              <div class="os-cmd-box" dir="ltr" style="margin-top:0">
+                <code>${d.installCmd}</code>
+                <button class="cli-copy-btn" id="copyOsInstallBtn">${currentLang === 'ar' ? 'نسخ' : 'Copy'}</button>
+              </div>
+            </div>`
+          : ''
+      }
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08)">
         <a href="${sumsLink}" target="_blank" rel="noopener" style="font-size:12px;color:var(--muted);text-decoration:underline">✓ DESKTOP_SHA256SUMS.txt</a>
         <a href="${RELEASES_PAGE}" target="_blank" rel="noopener" style="font-size:12px;color:var(--muted)">${currentLang === 'ar' ? 'عرض كل الإصدارات على GitHub ←' : 'All releases on GitHub →'}</a>
       </div>
     </div>`;
+  const copyInstallBtn = document.getElementById('copyOsInstallBtn');
+  if (copyInstallBtn && d.installCmd) {
+    copyInstallBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(d.installCmd).catch(() => {});
+      copyInstallBtn.textContent = currentLang === 'ar' ? 'تم!' : 'Copied!';
+      setTimeout(() => { copyInstallBtn.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy'; }, 1600);
+    });
+  }
 }
 
 fetch('https://api.github.com/repos/Itsmhmod/nazzel/releases/latest')
@@ -702,6 +727,10 @@ function applyLang(lang) {
 document.getElementById('langToggle').addEventListener('click', () => applyLang(currentLang === 'en' ? 'ar' : 'en'));
 
 const copyHeroCliBtn = document.getElementById('copyHeroCliBtn');
+const heroCliCodeEl = document.getElementById('heroCliCode');
+if (heroCliCodeEl && !/win/i.test(navigator.platform || navigator.userAgent || '')) {
+  heroCliCodeEl.textContent = 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash';
+}
 if (copyHeroCliBtn) {
   copyHeroCliBtn.addEventListener('click', async () => {
     const cmd = document.getElementById('heroCliCode')?.textContent || '';

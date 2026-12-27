@@ -146,6 +146,20 @@ Six built-in utilities right inside Nazzel — no web uploads, no watermarks, **
 
 ## Download
 
+### Quick Install (One-Line · SHA-256 Verified)
+
+**Windows (PowerShell):**
+```powershell
+irm https://itsmhmod.github.io/nazzel/install.ps1 | iex
+```
+
+**macOS & Linux:**
+```bash
+curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash
+```
+
+### Direct Installers
+
 Grab the native build for your operating system from **[GitHub Releases](https://github.com/Itsmhmod/nazzel/releases)**:
 
 | Platform | Architecture | Package |
