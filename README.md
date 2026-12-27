@@ -272,9 +272,12 @@ tests/              # Unit, architecture, lifecycle & integration test suite (Vi
 
 If Nazzel saves you time, you can support ongoing development directly:
 
-| Method | Region | Details |
+| Method | Network / Region | Address / Details |
 | :--- | :---: | :--- |
 | **Binance Pay (UID)** | Global (`0%` fees) | `1079524436` |
+| **USDT** | Tron (`TRC20`) | `TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP` |
+| **USDT / BNB / ETH** | BNB Smart Chain (`BEP20`) | `0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c` |
+| **Bitcoin (BTC)** | Bitcoin Mainnet | `16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q` |
 | **Vodafone Cash** | Egypt (Instant) | `01022429669` |
 
 Or visit the dedicated Support page at **[itsmhmod.github.io/nazzel/support.html](https://itsmhmod.github.io/nazzel/support.html)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!

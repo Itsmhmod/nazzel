@@ -107,6 +107,64 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
+    .crypto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .crypto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+    }
+    .crypto-row:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+    .crypto-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+    }
+    .crypto-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .crypto-pill.trc { background: rgba(38, 161, 123, 0.16); color: #34d399; border: 1px solid rgba(38, 161, 123, 0.35); }
+    .crypto-pill.bep { background: rgba(243, 186, 47, 0.16); color: #f3ba2f; border: 1px solid rgba(243, 186, 47, 0.35); }
+    .crypto-pill.btc { background: rgba(247, 147, 26, 0.16); color: #fb923c; border: 1px solid rgba(247, 147, 26, 0.35); }
+    .crypto-net { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .crypto-addr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+      justify-content: flex-end;
+    }
+    .crypto-addr {
+      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+      background: #09090b;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      word-break: break-all;
+    }
     .sup-subhead {
       font-size: 14px;
       font-weight: 700;
@@ -254,6 +312,43 @@
       </article>
     </section>
 
+    <!-- Direct On-Chain Crypto Wallets (Works from ANY Wallet Worldwide) -->
+    <h2 class="sup-subhead" data-i18n="cryptoHead">Direct Crypto Wallets (MetaMask · Coinbase · Trust Wallet · Any Exchange)</h2>
+    <section class="crypto-list">
+      <div class="crypto-row">
+        <div class="crypto-meta">
+          <span class="crypto-pill trc">USDT</span>
+          <span class="crypto-net">Tron (TRC20)</span>
+        </div>
+        <div class="crypto-addr-wrap" dir="ltr">
+          <code class="crypto-addr">TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP</code>
+          <button class="cli-copy-btn" data-copy="TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="crypto-row">
+        <div class="crypto-meta">
+          <span class="crypto-pill bep">USDT / BNB / ETH</span>
+          <span class="crypto-net">BNB Smart Chain (BEP20)</span>
+        </div>
+        <div class="crypto-addr-wrap" dir="ltr">
+          <code class="crypto-addr">0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c</code>
+          <button class="cli-copy-btn" data-copy="0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="crypto-row">
+        <div class="crypto-meta">
+          <span class="crypto-pill btc">BTC</span>
+          <span class="crypto-net">Bitcoin Network</span>
+        </div>
+        <div class="crypto-addr-wrap" dir="ltr">
+          <code class="crypto-addr">16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q</code>
+          <button class="cli-copy-btn" data-copy="16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Where Your Support Goes -->
     <h2 class="sup-subhead" data-i18n="whereHead">Where Your Support Goes</h2>
     <section class="sup-pillars">
@@ -336,6 +431,7 @@
         vodafoneHow: 'Ana Vodafone / Wallet Transfer → 01022429669',
         copy: 'Copy',
         copied: 'Copied to clipboard!',
+        cryptoHead: 'Direct Crypto Wallets (MetaMask · Coinbase · Trust Wallet · Any Exchange)',
         whereHead: 'Where Your Support Goes',
         p1Title: 'Code Signing Certificates',
         p1Desc: 'Funds official Windows & Apple Developer signing certificates so installs never show SmartScreen or Gatekeeper warnings.',
@@ -371,6 +467,7 @@
         vodafoneHow: 'تحويل محفظة فودافون كاش ← 01022429669',
         copy: 'نسخ',
         copied: 'تم النسخ للحافظة!',
+        cryptoHead: 'التحويل المباشر بالعملات الرقمية (من أي محفظة في العالم)',
         whereHead: 'كيف يُستخدم دعمك؟',
         p1Title: 'شهادات توقيع رسمية',
         p1Desc: 'توفير شهادات توقيع Windows و Apple Developer حتى يعمل التثبيت بدون أي تحذيرات نظام.',
