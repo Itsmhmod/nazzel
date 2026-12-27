@@ -1,4 +1,4 @@
-﻿# Nazzel Desktop App — Official Windows Installer
+# Nazzel Desktop App - Official Windows Installer
 # Usage: irm https://itsmhmod.github.io/nazzel/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
@@ -34,7 +34,31 @@ $TotalBytes = [int64]$SetupAsset.size
 $TotalMb    = [Math]::Round($TotalBytes / 1MB, 1)
 Write-Host "        Found Nazzel $Tag  ($($SetupAsset.name) - $TotalMb MB)" -ForegroundColor Green
 
-$WorkDir = Join-Path ([System.IO.Path]::GetTempPath()) ("nazzel-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+# Pick a staging directory with enough free disk space (auto-fallback if C: is full)
+$NeededBytes = $TotalBytes + (25 * 1MB)
+$BaseTemp = if ($env:NAZZEL_TEMP_DIR) { $env:NAZZEL_TEMP_DIR } else { [System.IO.Path]::GetTempPath() }
+try {
+    $RootDrive = [System.IO.Path]::GetPathRoot($BaseTemp)
+    $DriveInfo = New-Object System.IO.DriveInfo($RootDrive)
+    if ($DriveInfo.AvailableFreeSpace -lt $NeededBytes) {
+        $AltDrive = [System.IO.DriveInfo]::GetDrives() |
+            Where-Object { $_.IsReady -and $_.DriveType -eq 'Fixed' -and $_.AvailableFreeSpace -ge $NeededBytes } |
+            Sort-Object AvailableFreeSpace -Descending |
+            Select-Object -First 1
+        if ($AltDrive) {
+            $BaseTemp = Join-Path $AltDrive.RootDirectory.FullName 'nazzel-temp'
+            Write-Host "        Note: Low space on $RootDrive - staging download on $($AltDrive.Name)" -ForegroundColor Yellow
+        } else {
+            $FreeMb = [Math]::Round($DriveInfo.AvailableFreeSpace / 1MB, 1)
+            $ReqMb  = [Math]::Round($NeededBytes / 1MB, 1)
+            throw "Not enough free disk space on $RootDrive ($FreeMb MB free, need at least $ReqMb MB)."
+        }
+    }
+} catch {
+    if ($_.Exception.Message -like 'Not enough free disk space*') { throw }
+}
+
+$WorkDir = Join-Path $BaseTemp ("nazzel-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 
 $InstallerPath = Join-Path $WorkDir $SetupAsset.name
