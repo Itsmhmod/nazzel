@@ -937,6 +937,45 @@ body {
 .cta-banner h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; letter-spacing: -1.2px; }
 .cta-banner p { color: var(--muted); max-width: 540px; margin: 12px auto 0; font-size: 15px; }
 
+/* Support Section */
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.sup-card {
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+.sup-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.sup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sup-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.sup-badge.binance { background: rgba(243, 186, 47, 0.16); color: #f3ba2f; border: 1px solid rgba(243, 186, 47, 0.35); }
+.sup-badge.vodafone { background: rgba(230, 0, 0, 0.16); color: #ff5c5c; border: 1px solid rgba(230, 0, 0, 0.35); }
+.sup-region { font-size: 12px; color: var(--muted); font-weight: 600; }
+.sup-label { font-size: 13.5px; color: var(--text); font-weight: 700; }
+
 /* Footer */
 .footer {
   margin-top: 72px;
@@ -965,6 +1004,6 @@ body {
 
 @media (max-width: 900px) {
   .nav-links { display: none; }
-  .bento-grid, .studio-showcase, .stats-row, .mock-studio-grid, .compare-grid { grid-template-columns: 1fr; }
+  .bento-grid, .studio-showcase, .stats-row, .mock-studio-grid, .compare-grid, .support-grid { grid-template-columns: 1fr; }
   .bento-card.span-2 { grid-column: span 1; }
 }

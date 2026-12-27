@@ -82,6 +82,14 @@ const I18N = {
     ctaDl: 'Download Nazzel',
     ctaGh: 'Explore on GitHub',
     ctaSupport: 'Support Project',
+    supKicker: '100% Free · Zero Ads',
+    supTitle: 'Support Nazzel Development',
+    supSub: 'Nazzel is free forever with zero ads or paywalls. If it saves you time, you can support the developer directly.',
+    supGlobal: 'Global · 0% Fees',
+    supBinanceLbl: 'Binance Pay ID (UID)',
+    supEgypt: 'Egypt · Instant',
+    supVodafoneLbl: 'Vodafone Cash Wallet',
+    copyBtn: 'Copy',
   },
   ar: {
     navFeatures: 'المميزات',
@@ -164,6 +172,14 @@ const I18N = {
     ctaDl: 'حمّل Nazzel مجانًا',
     ctaGh: 'استعرض على GitHub',
     ctaSupport: 'ادعم المشروع',
+    supKicker: 'مجاني 100% · بدون إعلانات',
+    supTitle: 'ادعم تطوير Nazzel',
+    supSub: 'البرنامج مجاني للأبد بدون أي إعلانات أو قيود. لو البرنامج وفر عليك وقت ومجهود، تقدر تدعم المطور مباشرة.',
+    supGlobal: 'عالميًا · بدون عمولة',
+    supBinanceLbl: 'معرّف Binance Pay (UID)',
+    supEgypt: 'داخل مصر · فوري',
+    supVodafoneLbl: 'رقم محفظة فودافون كاش',
+    copyBtn: 'نسخ',
   },
 };
 
@@ -729,6 +745,14 @@ function applyLang(lang) {
 document.getElementById('langToggle').addEventListener('click', () => applyLang(currentLang === 'en' ? 'ar' : 'en'));
 
 const copyHeroCliBtn = document.getElementById('copyHeroCliBtn');
+document.querySelectorAll('[data-copy-val]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const val = btn.dataset.copyVal || '';
+    await navigator.clipboard.writeText(val).catch(() => {});
+    btn.textContent = currentLang === 'ar' ? 'تم النسخ!' : 'Copied!';
+    setTimeout(() => { btn.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy'; }, 1700);
+  });
+});
 const heroCliCodeEl = document.getElementById('heroCliCode');
 if (heroCliCodeEl && !/win/i.test(navigator.platform || navigator.userAgent || '')) {
   heroCliCodeEl.textContent = 'curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash';

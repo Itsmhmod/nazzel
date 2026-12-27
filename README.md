@@ -270,11 +270,14 @@ tests/              # Unit, architecture, lifecycle & integration test suite (Vi
 
 **Nazzel** is built with care and shared **100% free & open source** — no ads, no paywalls, no tracking.
 
-If Nazzel saves you time every week, you can support its ongoing development:
+If Nazzel saves you time, you can support ongoing development directly:
 
-- **Star the repository** on GitHub so more people discover ad-free open-source tools.
-- **Share Nazzel** with friends, students, and creators.
-- **Sponsor the creator** — direct sponsorship links (Buy Me a Coffee / Ko-fi / PayPal / InstaPay) are coming right here soon.
+| Method | Region | Details |
+| :--- | :---: | :--- |
+| **Binance Pay (UID)** | Global (`0%` fees) | `1079524436` |
+| **Vodafone Cash** | Egypt (Instant) | `01022429669` |
+
+Or use the one-click copy cards on **[itsmhmod.github.io/nazzel/#support](https://itsmhmod.github.io/nazzel/#support)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!
 
 ---
 
