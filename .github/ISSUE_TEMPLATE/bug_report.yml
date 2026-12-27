@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Nazzel
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11 / 10 (x64)
+        - macOS (Apple Silicon / arm64)
+        - macOS (Intel / x64)
+        - Linux (AppImage / .deb)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Nazzel Version
+      placeholder: "e.g., 0.1.1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Nazzel
+        2. Paste URL / open Tool
+        3. Click '...'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: engine
+    attributes:
+      label: Engine Status (Settings → Engine & Repair)
+      description: Mention if yt-dlp, FFmpeg, FFprobe, or Deno showed any warning or error.

@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest a new feature, media tool, or UX improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the workflow or use case you want to improve.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How would you expect this to work inside Nazzel?
+    validations:
+      required: true

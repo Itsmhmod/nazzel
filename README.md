@@ -1,66 +1,181 @@
 <div align="center">
-  <img src="electron/assets/icon.png" alt="Nazzel Logo" width="84" height="84" />
-  <h1>Nazzel</h1>
-  <p><strong>Precision Open-Source Desktop Media Downloader &amp; Offline FFmpeg Studio</strong></p>
-  <p>Native Electron desktop app for <strong>Windows</strong>, <strong>macOS</strong>, and <strong>Linux</strong> — zero ads, zero tracking, 100% open source.</p>
+  <a href="https://github.com/Itsmhmod/nazzel">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg" />
+      <img alt="Nazzel — Precision Open-Source Media Downloader & Offline FFmpeg Studio" src="docs/assets/banner-dark.svg" width="100%" />
+    </picture>
+  </a>
+
+  <br /><br />
 
   <p>
-    <a href="https://github.com/Itsmhmod/nazzel/releases"><img src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-38bdf8?style=for-the-badge" alt="Download" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" /></a>
-    <a href="https://github.com/Itsmhmod/nazzel/actions"><img src="https://img.shields.io/badge/CI-Passing-fafafa?style=for-the-badge" alt="CI Status" /></a>
+    <a href="https://github.com/Itsmhmod/nazzel/releases">
+      <img src="https://img.shields.io/github/v/release/Itsmhmod/nazzel?include_prereleases&style=for-the-badge&logo=github&label=Download&color=38bdf8&labelColor=09090b" alt="Latest Release" />
+    </a>
+    <a href="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/Itsmhmod/nazzel/ci.yml?branch=main&style=for-the-badge&logo=githubactions&label=CI&color=22c55e&labelColor=09090b" alt="CI Status" />
+    </a>
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-fafafa?style=for-the-badge&labelColor=09090b" alt="MIT License" />
+    </a>
+    <a href="https://github.com/Itsmhmod/nazzel/stargazers">
+      <img src="https://img.shields.io/github/stars/Itsmhmod/nazzel?style=for-the-badge&logo=github&color=f59e0b&labelColor=09090b" alt="GitHub Stars" />
+    </a>
   </p>
+
+  <p>
+    <a href="#why-nazzel"><strong>Why Nazzel?</strong></a> &nbsp;·&nbsp;
+    <a href="#media-tools-studio"><strong>Media Tools Studio</strong></a> &nbsp;·&nbsp;
+    <a href="#visual-tour"><strong>Visual Tour</strong></a> &nbsp;·&nbsp;
+    <a href="#download"><strong>Download</strong></a> &nbsp;·&nbsp;
+    <a href="#-development"><strong>Build from Source</strong></a> &nbsp;·&nbsp;
+    <a href="#-العربية"><strong>العربية</strong></a>
+  </p>
+</div>
+
+<br />
+
+<div align="center">
+  <img src="docs/assets/screenshots/home-dark.png" alt="Nazzel Desktop App — Obsidian Dark" width="96%" />
+  <p><sub><em>Nazzel Desktop App — Obsidian Dark · Press <code>Ctrl+V</code> anywhere to instantly analyze any link, or <code>Ctrl+K</code> for the Command Palette.</em></sub></p>
 </div>
 
 ---
 
-<p align="center">
-  <img src="docs/assets/screenshots/home-dark.png" alt="Nazzel Desktop App — Obsidian Dark" width="92%" />
-</p>
+## Why Nazzel?
 
-## Highlights
+Most media downloaders force an ugly trade-off: shady web converters packed with popups and 720p caps, or raw terminal commands that require memorizing `yt-dlp` and `ffmpeg` flags.
 
-- **1,000+ Supported Sites** — Download 4K / 2K / 1080p 60fps video or lossless audio (`MP3`, `M4A`, `FLAC`, `WAV`, `Opus`) from YouTube, TikTok, Instagram, X, Facebook, Vimeo, SoundCloud & more.
-- **Power-User Playlist Manager** — Select custom ranges (`From → To`), invert or reverse order, filter by title, auto-create numbered folders (`01 - Title`) with live save-path preview, and download in exact FIFO order.
-- **Smart Controls** — Auto-cut sponsor segments via SponsorBlock, embed AR/EN captions, split long videos by YouTube Chapters, pause/resume partial downloads, and schedule **After-Queue actions** (`Sleep` / `Shutdown`).
-- **Built-in Media Tools Studio (6 Offline Utilities)**:
-  1. **Playlist Length & Study Calculator** — 1x–2x playback speeds & daily study finish date estimator.
-  2. **Transcript & Captions Extractor** — Clean AI-ready plain text (for ChatGPT/Gemini) & `.SRT` subtitles.
-  3. **Offline FFmpeg Converter + Exact Target Size MB** — Extract MP3, compress to exact `8 MB (Discord)` / `16 MB (WhatsApp)` / `25 MB (Email)` / Custom MB, convert to MP4, GIF, mute, speed `1.5x/2.0x`, and trim.
-  4. **Lossless Video Merger** — Join 2+ videos into a single MP4 in seconds with zero re-encoding.
-  5. **HD Cover Grabber** — Fetch & save max-resolution thumbnails.
-  6. **FFprobe Media Inspector** — Inspect codecs, bitrate, resolution, FPS & streams.
-- **Self-Healing Engine** — Automatically installs & SHA-256 verifies `yt-dlp`, `FFmpeg`, `FFprobe`, and `Deno` on Windows, macOS, and Linux, with one-click **Auto-Fix All** inside `Settings → Engine & Repair`.
-- **Fluid Motion & 3 Harmonized Themes** — Silky GPU-accelerated sliding navigation, smooth open/close Command Palette (`Ctrl+K`), accordions, and staggered reveals across **Obsidian Dark**, **Midnight Slate**, and **Snow Light**, with full **English (`LTR`)** and **Arabic (`العربية RTL`)** support.
+**Nazzel** gives you the full power of `yt-dlp`, `FFmpeg`, `FFprobe`, and `Deno` inside a **fast, calm, frameless native desktop app** — with zero ads, zero telemetry, and zero terminal setup.
+
+| Capability | **Nazzel** | Ad-Filled Web Sites | Raw CLI (`yt-dlp` / `ffmpeg`) |
+| :--- | :---: | :---: | :---: |
+| **4K / 2K / 1080p 60fps & Lossless FLAC / WAV** | **Yes** | Capped / Re-encoded | Yes (manual flags) |
+| **Visual Playlist Manager (Range, Filter, Numbered Folders)** | **Yes** | Rarely / Broken | Manual scripting |
+| **Offline FFmpeg Studio (Target MB, Merge, GIF, Trim, Probe)** | **6 Built-in Tools** | Upload limits & privacy risk | Complex commands |
+| **Self-Healing Engine (SHA-256 Verified Auto-Install)** | **One-Click Auto-Fix** | N/A | Manual PATH setup |
+| **SponsorBlock, Embedded Captions & Chapter Splitting** | **1-Click Toggles** | No | Manual flags |
+| **Full Arabic RTL + 3 Harmonized Themes** | **Yes** | Broken layouts | No |
+| **Ads, Trackers, Paywalls & Watermarks** | **Zero (MIT Open Source)** | Everywhere | Zero |
 
 ---
 
-## Screenshots
+## Key Capabilities
 
-| Media Tools Studio | Engine & Auto-Repair |
-| :---: | :---: |
-| ![Media Tools Studio](docs/assets/screenshots/media-tools-studio.png) | ![Settings Engine](docs/assets/screenshots/settings-engine.png) |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>1,000+ Supported Sites</h3>
+      <p>Download <strong>4K / 2K / 1080p 60fps</strong> video or lossless audio (<code>MP3</code>, <code>M4A</code>, <code>FLAC</code>, <code>Opus</code>, <code>WAV</code>) from YouTube, TikTok, Instagram, X, Facebook, Vimeo, SoundCloud, and 1,000+ extractors — with real file sizes before you click download.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Power-User Playlist Manager</h3>
+      <p>Select custom ranges (<code>From → To</code>), invert or reverse order, search by title, auto-create numbered folders (<code>01 - Title</code>) with a <strong>live save-path preview</strong>, copy selected URLs, and download in exact FIFO queue order.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Smart Automation & Queue Control</h3>
+      <p>Auto-cut sponsor segments via <strong>SponsorBlock</strong>, embed AR/EN captions, split videos by YouTube Chapters, pause/resume partial downloads, limit bandwidth, import browser cookies, and schedule <strong>After-Queue actions</strong> (<code>Alert</code>, <code>Sleep PC</code>, <code>Shutdown</code>).</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Self-Healing Cross-Platform Engine</h3>
+      <p>Nazzel automatically installs and <strong>SHA-256 verifies</strong> <code>yt-dlp</code>, <code>FFmpeg</code>, <code>FFprobe</code>, and <code>Deno</code> on Windows, macOS, and Linux. If any dependency is missing or outdated, click <strong>Auto-Fix All</strong> inside <code>Settings → Engine &amp; Repair</code>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Fluid Motion & Keyboard-First UX</h3>
+      <p>Designed like a native creative tool: GPU-accelerated sliding navigation, smooth open/close Command Palette (<code>Ctrl+K</code>), global <code>Ctrl+V</code> auto-analyze, drag-and-drop URLs, and full <code>prefers-reduced-motion</code> support.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>3 Harmonized Themes & Arabic RTL</h3>
+      <p>Switch seamlessly between <strong>Obsidian Dark</strong>, <strong>Midnight Slate</strong>, and <strong>Snow Light</strong> with smooth surface cross-fades — plus first-class <strong>English (<code>LTR</code>)</strong> and <strong>Arabic (<code>العربية RTL</code>)</strong> with crisp Cairo typography.</p>
+    </td>
+  </tr>
+</table>
 
-| 3 Harmonized Themes | Arabic RTL + Snow Light |
+---
+
+## Media Tools Studio
+
+Six built-in utilities right inside Nazzel — no web uploads, no watermarks, **100% local processing**.
+
+| Tool | What It Does | Runs |
+| :--- | :--- | :---: |
+| **Playlist Calculator** | Computes total duration across `1x`, `1.25x`, `1.5x`, `1.75x`, and `2x` playback speeds, custom ranges, and daily study finish dates. | Local `yt-dlp` |
+| **Transcript Extractor** | Extracts clean, timestamp-free text ready for ChatGPT/Gemini or downloadable `.SRT` & `.TXT` subtitle files. | Local `yt-dlp` |
+| **Offline FFmpeg Converter** | Extract MP3, compress to **Exact Target Size** (`8 MB Discord`, `16 MB WhatsApp`, `25 MB Email`, or custom MB), convert to MP4, create GIFs, mute, change speed (`1.5x` / `2.0x`), and trim clips. | **100% Offline** |
+| **Lossless Video Merger** | Join 2 or more videos into a single MP4 in seconds with stream-copy (zero re-encoding, zero quality loss). | **100% Offline** |
+| **HD Cover Grabber** | Fetch, preview, and save the highest-resolution cover art / thumbnail from any video URL. | Local |
+| **FFprobe Media Inspector** | Inspect container format, resolution, video/audio codecs, bitrate, duration, and stream details of any local file. | **100% Offline** |
+
+---
+
+## Visual Tour
+
+| Media Tools Studio (6 Offline Utilities) | Self-Healing Engine & Auto-Repair |
 | :---: | :---: |
-| ![Themes](docs/assets/screenshots/settings-themes.png) | ![Arabic Light](docs/assets/screenshots/home-arabic-light.png) |
+| ![Media Tools Studio](docs/assets/screenshots/media-tools-studio.png) | ![Engine & Auto-Repair](docs/assets/screenshots/settings-engine.png) |
+
+| 3 Harmonized Themes | Full Arabic RTL + Snow Light |
+| :---: | :---: |
+| ![3 Harmonized Themes](docs/assets/screenshots/settings-themes.png) | ![Arabic RTL Snow Light](docs/assets/screenshots/home-arabic-light.png) |
 
 ---
 
 ## Download
 
-Download the native installer for your OS from [GitHub Releases](https://github.com/Itsmhmod/nazzel/releases):
+Grab the native build for your operating system from **[GitHub Releases](https://github.com/Itsmhmod/nazzel/releases)**:
 
-- **Windows**: `Nazzel-Setup.exe` (installer) or `Nazzel-Portable.exe`
-- **macOS**: `Nazzel-macOS-arm64.dmg` (Apple Silicon) or `Nazzel-macOS-x64.dmg` (Intel)
-- **Linux**: `Nazzel-Linux-x64.AppImage` or `Nazzel-Linux-x64.deb`
+| Platform | Architecture | Package |
+| :--- | :--- | :--- |
+| **Windows** | `x64` | `Nazzel-Setup.exe` (Installer) · `Nazzel-Portable.exe` (Portable) |
+| **macOS** | Apple Silicon (`arm64`) & Intel (`x64`) | `Nazzel-macOS-arm64.dmg` · `Nazzel-macOS-x64.dmg` |
+| **Linux** | `x64` | `Nazzel-Linux-x64.AppImage` · `Nazzel-Linux-x64.deb` |
 
-All release artifacts include `DESKTOP_SHA256SUMS.txt` for integrity verification.
+> Every release includes `DESKTOP_SHA256SUMS.txt` so you can verify artifact integrity before running.
 
 ---
 
-## Development
+<details>
+<summary><strong>Keyboard Shortcuts</strong></summary>
+
+<br />
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + V` (anywhere) | Instantly paste & analyze a copied link |
+| `Ctrl + K` | Open / close the Command Palette |
+| `Enter` | Analyze URL / run active tool |
+| `Esc` | Close Command Palette |
+
+</details>
+
+<details>
+<summary><strong>Security & Privacy Architecture</strong></summary>
+
+<br />
+
+- **Zero Telemetry & Zero Ads** — Nazzel never phones home, tracks usage, or bundles adware.
+- **Sandboxed Electron Renderer** — Runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`.
+- **Authenticated Loopback Backend** — The local desktop server binds strictly to `127.0.0.1` and requires a per-session random `X-Nazzel-Token`.
+- **Safe Process Execution** — Every external binary runs with `shell: false`, explicit argument arrays, and `--` option-injection sentinels.
+- **Output Path Confinement** — All file outputs are canonicalized and confined to authorized directories.
+- **SHA-256 Verified Tools** — Auto-downloaded engine binaries are checksum-verified before activation. See [SECURITY.md](SECURITY.md) for full details.
+
+</details>
+
+<details id="-development">
+<summary><strong>Development, Testing & Local Packaging</strong></summary>
+
+<br />
+
+Requires **Node.js 22+**.
 
 ```bash
+# Clone & run locally
 git clone https://github.com/Itsmhmod/nazzel.git
 cd nazzel
 npm ci
@@ -68,40 +183,62 @@ npm run build
 npm run desktop
 ```
 
-### Verification & Tests
-
 ```bash
+# Full verification suite
 npm run typecheck:all
 npm run lint
 npm run format:check
-npm run test
+npm test
 ```
 
-### Packaging Desktop Installers Locally
-
 ```bash
-npm run pack:win    # Windows NSIS + Portable (.exe)
+# Build native desktop installers locally
+npm run pack:win    # Windows NSIS Installer + Portable (.exe)
 npm run pack:mac    # macOS Apple Silicon + Intel (.dmg)
 npm run pack:linux  # Linux AppImage + .deb
 ```
 
----
+### Project Structure
 
-## Architecture
-
-```
-electron/           # Native frameless Electron shell, Tray, Windows/macOS/Linux native dialogs
+```text
+electron/           # Frameless Electron shell, system tray, native OS file/folder dialogs
 src/
-  desktop/          # CompositionRoot, local HTTP + SSE API server, UI, brand icon
+  desktop/          # CompositionRoot, loopback HTTP + SSE server, UI & motion system
   application/      # DownloadOrchestrator, QueueManager, LifecycleManager, Recovery, History
-  domain/           # Pure types, errors, events, constants (zero external deps)
+  domain/           # Pure types, errors, events, constants (zero external dependencies)
   infrastructure/   # YtDlpEngine, MediaToolsService, FfprobeRunner, Downloader, DependencyManager
   config/           # Zod schema, defaults, path resolution
   shared/           # Logger, retry, sanitize, semver, version
+tests/              # Unit, architecture, lifecycle & integration test suite (Vitest)
 ```
+
+</details>
+
+<details id="-العربية">
+<summary><strong>نبذة سريعة بالعربية (Arabic Overview)</strong></summary>
+
+<br />
+
+<div dir="rtl" align="right">
+
+**نزّل (Nazzel)** هو تطبيق سطح مكتب مجاني ومفتوح المصدر لـ **Windows** و**macOS** و**Linux** لتحميل الفيديوهات وقوائم التشغيل والصوتيات بأعلى جودة (**4K / 2K / 1080p 60fps** وصوت **MP3 / FLAC / WAV**) من أكثر من **1,000 موقع** بدون إعلانات أو حدود.
+
+- **مدير قوائم تشغيل متقدم**: تحديد نطاق (`من → إلى`)، بحث بالعنوان، إنشاء مجلدات مرقّمة تلقائيًا (`01 - العنوان`)، وتحميل بنفس الترتيب.
+- **استوديو أدوات وسائط مدمج (6 أدوات بدون إنترنت)**: حاسبة مدة قوائم التشغيل وجدول المذاكرة، استخراج النصوص والترجمة (`.SRT` ونص نظيف للذكاء الاصطناعي)، محول FFmpeg بضغط لحجم ميجا محدد (`8 MB ديسكورد` / `16 MB واتساب`)، دمج الفيديوهات بدون فقدان جودة، تحميل صور الغلاف HD، وفاحص FFprobe.
+- **دعم عربي كامل (`RTL`) و3 ثيمات متناسقة**: تبديل فوري بين الوضع الداكن والأزرق الليلي والفاتح، مع محرك ذاتي الإصلاح بضغطة زر.
+
+</div>
+
+</details>
 
 ---
 
-## License
-
-[MIT](LICENSE) — 100% Free & Open Source.
+<div align="center">
+  <p><strong>If Nazzel saves you time, consider giving it a star on GitHub — it helps more people discover open-source tools without ads.</strong></p>
+  <p>
+    <a href="CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
+    <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
+    <a href="SECURITY.md">Security</a> &nbsp;·&nbsp;
+    <a href="LICENSE">MIT License</a>
+  </p>
+</div>

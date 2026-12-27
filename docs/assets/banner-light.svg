@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" fill="none">
+  <defs>
+    <radialGradient id="glowLight" cx="50%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#0284c7" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#f6f7f9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotsLight" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#09090b" fill-opacity="0.07"/>
+    </pattern>
+    <filter id="shadowLight" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#09090b" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="338" rx="22" fill="#f8fafc" stroke="#09090b" stroke-opacity="0.1" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1196" height="336" rx="21" fill="url(#dotsLight)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="21" fill="url(#glowLight)"/>
+
+  <!-- Brand Lockup -->
+  <g transform="translate(454, 72)" filter="url(#shadowLight)">
+    <rect x="0" y="0" width="76" height="76" rx="20" fill="#09090b"/>
+    <path d="M38 19v27" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M24 36l14 14 14-14" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 59h38" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="59" cy="18" r="6" fill="#38bdf8"/>
+  </g>
+  <text x="550" y="131" fill="#09090b" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="64" font-weight="800" letter-spacing="-2.5">Nazzel</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="196" text-anchor="middle" fill="#18181b" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="21" font-weight="600" letter-spacing="-0.2">Precision Open-Source Media Downloader &amp; Offline FFmpeg Studio</text>
+  <text x="600" y="226" text-anchor="middle" fill="#52525b" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15.5" font-weight="500">4K Video · Playlists · Lossless Audio · 6 Offline FFmpeg Tools · Full Arabic RTL · Zero Ads</text>
+
+  <!-- Platform Pills -->
+  <g transform="translate(362, 256)">
+    <rect x="0" y="0" width="110" height="32" rx="16" fill="#ffffff" stroke="#09090b" stroke-opacity="0.12"/>
+    <text x="55" y="20.5" text-anchor="middle" fill="#18181b" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600">Windows</text>
+
+    <rect x="122" y="0" width="104" height="32" rx="16" fill="#ffffff" stroke="#09090b" stroke-opacity="0.12"/>
+    <text x="174" y="20.5" text-anchor="middle" fill="#18181b" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600">macOS</text>
+
+    <rect x="238" y="0" width="96" height="32" rx="16" fill="#ffffff" stroke="#09090b" stroke-opacity="0.12"/>
+    <text x="286" y="20.5" text-anchor="middle" fill="#18181b" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600">Linux</text>
+
+    <rect x="346" y="0" width="130" height="32" rx="16" fill="#0284c7" fill-opacity="0.1" stroke="#0284c7" stroke-opacity="0.3"/>
+    <circle cx="364" cy="16" r="3.5" fill="#0284c7"/>
+    <text x="418" y="20.5" text-anchor="middle" fill="#0369a1" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="700">100% Free</text>
+  </g>
+</svg>
