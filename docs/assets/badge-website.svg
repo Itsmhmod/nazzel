@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="30" viewBox="0 0 196 30" fill="none">
+  <rect x="0.5" y="0.5" width="195" height="29" rx="7.5" fill="#09090b" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <rect x="1" y="1" width="76" height="28" rx="7" fill="#141418"/>
+  <text x="39" y="19" text-anchor="middle" fill="#a1a1aa" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.4">WEBSITE</text>
+  <text x="136" y="19" text-anchor="middle" fill="#38bdf8" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="700">Live Showcase</text>
+</svg>

@@ -11,16 +11,19 @@
 
   <p>
     <a href="https://itsmhmod.github.io/nazzel/">
-      <img src="https://img.shields.io/badge/Website-Live_Showcase-38bdf8?style=for-the-badge&labelColor=09090b" alt="Live Website" />
+      <img src="docs/assets/badge-website.svg" alt="Live Website" height="30" />
     </a>
+    &nbsp;
     <a href="https://github.com/Itsmhmod/nazzel/releases">
-      <img src="https://img.shields.io/badge/Download-Windows_%7C_macOS_%7C_Linux-fafafa?style=for-the-badge&labelColor=09090b" alt="Download" />
+      <img src="docs/assets/badge-download.svg" alt="Download Windows, macOS, Linux" height="30" />
     </a>
-    <a href="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml">
-      <img src="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" />
-    </a>
+    &nbsp;
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge&labelColor=09090b" alt="MIT License" />
+      <img src="docs/assets/badge-license.svg" alt="MIT License" height="30" />
+    </a>
+    &nbsp;
+    <a href="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml">
+      <img src="https://github.com/Itsmhmod/nazzel/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" height="26" />
     </a>
   </p>
 
@@ -116,13 +119,28 @@ Six built-in utilities right inside Nazzel — no web uploads, no watermarks, **
 
 ## Visual Tour
 
-| Media Tools Studio (6 Offline Utilities) | Self-Healing Engine & Auto-Repair |
-| :---: | :---: |
-| ![Media Tools Studio](docs/assets/screenshots/media-tools-studio.png) | ![Engine & Auto-Repair](docs/assets/screenshots/settings-engine.png) |
-
-| 3 Harmonized Themes | Full Arabic RTL + Snow Light |
-| :---: | :---: |
-| ![3 Harmonized Themes](docs/assets/screenshots/settings-themes.png) | ![Arabic RTL Snow Light](docs/assets/screenshots/home-arabic-light.png) |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Media Tools Studio (6 Offline Utilities)</strong><br /><br />
+      <img src="docs/assets/screenshots/media-tools-studio.png" alt="Media Tools Studio" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Self-Healing Engine &amp; Auto-Repair</strong><br /><br />
+      <img src="docs/assets/screenshots/settings-engine.png" alt="Engine & Auto-Repair" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>3 Harmonized Themes</strong><br /><br />
+      <img src="docs/assets/screenshots/settings-themes.png" alt="3 Harmonized Themes" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Full Arabic RTL + Snow Light</strong><br /><br />
+      <img src="docs/assets/screenshots/home-arabic-light.png" alt="Arabic RTL Snow Light" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 

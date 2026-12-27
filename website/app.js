@@ -72,7 +72,7 @@ const I18N = {
     cmpG5: 'Self-healing SHA-256 verified engine + FFprobe file integrity check',
     dlKicker: 'Free Forever · MIT License',
     dlTitle: 'Get Nazzel on your machine.',
-    dlSub: 'Standalone desktop app & terminal CLI. Zero Node.js or Python installation required.',
+    dlSub: 'Native Electron desktop app for Windows, macOS & Linux. Zero Node.js or Python installation required.',
     statSites: 'Supported Sites',
     statTools: 'Offline Studio Tools',
     statTests: 'Automated Tests',
@@ -153,7 +153,7 @@ const I18N = {
     cmpG5: 'محرك يصلح نفسه تلقائيًا مع تحقق SHA-256 وفحص سلامة FFprobe',
     dlKicker: 'مجاني للأبد · رخصة MIT',
     dlTitle: 'ثبّت Nazzel على جهازك الآن.',
-    dlSub: 'تطبيق سطح مكتب مستقل + أداة Terminal. لا يتطلب تثبيت Node.js أو Python.',
+    dlSub: 'تطبيق سطح مكتب أصلي لـ Windows و macOS و Linux. لا يتطلب تثبيت Node.js أو Python.',
     statSites: 'موقع مدعوم',
     statTools: 'أدوات استوديو محلية',
     statTests: 'اختبار آلي ناجح',
@@ -507,20 +507,20 @@ renderStudioStage('target');
 /* Cross-Platform Download Switcher */
 const OS_DATA = {
   win: {
-    en: { title: 'Nazzel for Windows (x64 / ARM64)', desc: 'Standalone executable + desktop UI with automatic yt-dlp & FFmpeg setup.', cmd: 'irm https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.ps1 | iex', btn: 'Download Windows Release (.exe)' },
-    ar: { title: 'Nazzel لنظام Windows (x64 / ARM64)', desc: 'تنفيذي مستقل + واجهة سطح المكتب مع تثبيت تلقائي لـ yt-dlp و FFmpeg.', cmd: 'irm https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.ps1 | iex', btn: 'تحميل نسخة Windows (.exe)' },
+    en: { title: 'Nazzel for Windows (x64)', desc: 'Native Windows installer (NSIS) or zero-install Portable .exe with automatic yt-dlp & FFmpeg setup.', cmd: 'Nazzel-Windows-Setup.exe  ·  Nazzel-Windows-Portable.exe', btn: 'Download Windows Release (.exe)' },
+    ar: { title: 'Nazzel لنظام Windows (x64)', desc: 'مثبت ويندوز رسمي أو نسخة محمولة Portable بدون تثبيت مع إعداد تلقائي لـ yt-dlp و FFmpeg.', cmd: 'Nazzel-Windows-Setup.exe  ·  Nazzel-Windows-Portable.exe', btn: 'تحميل نسخة Windows (.exe)' },
   },
   mac: {
-    en: { title: 'Nazzel for macOS (Apple Silicon & Intel)', desc: 'Native universal CLI/UI binary with SHA-256 verified release artifacts.', cmd: 'curl -fsSL https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.sh | bash', btn: 'Download macOS Release' },
-    ar: { title: 'Nazzel لنظام macOS (Apple Silicon و Intel)', desc: 'نسخة أصلية مع تحقق SHA-256 لكل الإصدارات.', cmd: 'curl -fsSL https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.sh | bash', btn: 'تحميل نسخة macOS' },
+    en: { title: 'Nazzel for macOS (Apple Silicon & Intel)', desc: 'Native .dmg app bundle for M1/M2/M3/M4 & Intel Macs with automatic SHA-256 verified FFmpeg setup.', cmd: 'Nazzel-macOS-arm64.dmg  ·  Nazzel-macOS-x64.dmg', btn: 'Download macOS Release (.dmg)' },
+    ar: { title: 'Nazzel لنظام macOS (Apple Silicon و Intel)', desc: 'حزمة .dmg أصلية لأجهزة Apple Silicon و Intel مع تثبيت تلقائي لـ FFmpeg وتحقق SHA-256.', cmd: 'Nazzel-macOS-arm64.dmg  ·  Nazzel-macOS-x64.dmg', btn: 'تحميل نسخة macOS (.dmg)' },
   },
   linux: {
-    en: { title: 'Nazzel for Linux (x64 / ARM64)', desc: 'Standalone SEA binary — works on Ubuntu, Fedora, Arch & more.', cmd: 'curl -fsSL https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.sh | bash', btn: 'Download Linux Release' },
-    ar: { title: 'Nazzel لنظام Linux (x64 / ARM64)', desc: 'تنفيذي مستقل يعمل على Ubuntu و Fedora و Arch.', cmd: 'curl -fsSL https://raw.githubusercontent.com/Itsmhmod/nazzel/main/install.sh | bash', btn: 'تحميل نسخة Linux' },
+    en: { title: 'Nazzel for Linux (x64)', desc: 'Universal AppImage and Debian/Ubuntu .deb package — works out of the box on Ubuntu, Fedora, Arch & more.', cmd: 'Nazzel-Linux-x64.AppImage  ·  Nazzel-Linux-x64.deb', btn: 'Download Linux Release' },
+    ar: { title: 'Nazzel لنظام Linux (x64)', desc: 'حزمة AppImage شاملة وملف .deb لـ Ubuntu و Debian و Fedora و Arch.', cmd: 'Nazzel-Linux-x64.AppImage  ·  Nazzel-Linux-x64.deb', btn: 'تحميل نسخة Linux' },
   },
-  cli: {
-    en: { title: 'Nazzel Terminal CLI & Interactive TUI', desc: 'Run <code>nazzel ui</code> for the desktop interface, <code>nazzel &lt;url&gt;</code> for the interactive Ink TUI, or <code>--no-tui</code> for scripts.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'View Source on GitHub' },
-    ar: { title: 'واجهة سطر الأوامر (CLI & Desktop Source)', desc: 'شغّل <code>nazzel ui</code> للواجهة الرسومية، أو <code>nazzel &lt;url&gt;</code> للـ TUI التفاعلي، أو <code>--no-tui</code> للسكربتات.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'تصفح الكود على GitHub' },
+  source: {
+    en: { title: 'Build Desktop App from Source', desc: 'Clone the MIT-licensed repository and launch Nazzel locally with Node.js 22+.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'View Source on GitHub' },
+    ar: { title: 'تشغيل وبناء البرنامج من المصدر', desc: 'انسخ المستودع مفتوح المصدر وشغّل Nazzel محليًا باستخدام Node.js 22+.', cmd: 'git clone https://github.com/Itsmhmod/nazzel.git && cd nazzel && npm ci && npm run build && npm run desktop', btn: 'تصفح الكود على GitHub' },
   },
 };
 
@@ -563,19 +563,25 @@ function applyLang(lang) {
     if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
   });
   document.getElementById('langToggle').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
-  document.getElementById('copyHeroCliLbl').textContent = currentLang === 'ar' ? 'نسخ' : 'Copy';
+  const heroCopyLbl = document.getElementById('copyHeroCliLbl');
+  if (heroCopyLbl) heroCopyLbl.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy';
   renderStudioStage(activeStudioKey);
   renderOsTab(activeOs);
 }
 document.getElementById('langToggle').addEventListener('click', () => applyLang(currentLang === 'en' ? 'ar' : 'en'));
 
-document.getElementById('copyHeroCliBtn').addEventListener('click', async () => {
-  const cmd = document.getElementById('heroCliCode').textContent;
-  await navigator.clipboard.writeText(cmd).catch(() => {});
-  const lbl = document.getElementById('copyHeroCliLbl');
-  lbl.textContent = currentLang === 'ar' ? 'تم النسخ!' : 'Copied!';
-  setTimeout(() => { lbl.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy'; }, 1800);
-});
+const copyHeroCliBtn = document.getElementById('copyHeroCliBtn');
+if (copyHeroCliBtn) {
+  copyHeroCliBtn.addEventListener('click', async () => {
+    const cmd = document.getElementById('heroCliCode')?.textContent || '';
+    await navigator.clipboard.writeText(cmd).catch(() => {});
+    const lbl = document.getElementById('copyHeroCliLbl');
+    if (lbl) {
+      lbl.textContent = currentLang === 'ar' ? 'تم النسخ!' : 'Copied!';
+      setTimeout(() => { lbl.textContent = currentLang === 'ar' ? 'نسخ' : 'Copy'; }, 1800);
+    }
+  });
+}
 
 /* Scroll Reveal + Animated Number Counters */
 const observer = new IntersectionObserver(
