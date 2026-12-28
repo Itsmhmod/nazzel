@@ -745,6 +745,24 @@ function applyLang(lang) {
 document.getElementById('langToggle').addEventListener('click', () => applyLang(currentLang === 'en' ? 'ar' : 'en'));
 
 const copyHeroCliBtn = document.getElementById('copyHeroCliBtn');
+
+/* Mobile Navigation Drawer */
+const navBurger = document.getElementById('navBurger');
+const mobileDrawer = document.getElementById('mobileDrawer');
+if (navBurger && mobileDrawer) {
+  const closeDrawer = () => {
+    mobileDrawer.classList.remove('open');
+    mobileDrawer.setAttribute('aria-hidden', 'true');
+    navBurger.setAttribute('aria-expanded', 'false');
+  };
+  navBurger.addEventListener('click', () => {
+    const isOpen = mobileDrawer.classList.toggle('open');
+    mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+    navBurger.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+  window.addEventListener('resize', () => { if (window.innerWidth > 960) closeDrawer(); });
+}
 document.querySelectorAll('[data-copy-val]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const val = btn.dataset.copyVal || '';
