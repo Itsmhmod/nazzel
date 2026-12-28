@@ -1172,7 +1172,7 @@ function renderVideoCard() {
                   '<span style="font-size:11.5px;color:var(--muted);font-weight:600">' + (isAr ? 'النهاية:' : 'End:') + '</span>' +
                   '<input id="inlineClipEnd" type="text" dir="ltr" value="' + esc(state.pro.clipEnd || fmtDur(Math.min(totalSec, eSec))) + '" placeholder="' + fmtDur(totalSec) + '" style="width:82px;height:30px;padding:0 9px;font-size:12px;text-align:center" />' +
                 '</div>' +
-                '<span style="font-size:11.5px;color:var(--muted)">' + (isAr ? 'اسحب المؤشرين أو اكتب الوقت ثم اختر الجودة للتحميل' : 'Drag handles or type times, then click any quality to download') + '</span>' +
+                '<button class="btn btn-cta btn-sm" id="inlineClipDownloadBtn" style="height:30px;padding:0 14px">' + SVG.download + ' ' + (isAr ? 'تحميل المقطع المقصوص' : 'Download Trimmed Clip') + '</button>' +
               '</div>' +
             '</div>';
           })() : '') +
@@ -1255,6 +1255,13 @@ function renderVideoCard() {
   if (ics) ics.addEventListener('input', (e) => { state.pro.clipStart = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
   if (ice) ice.addEventListener('input', (e) => { state.pro.clipEnd = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
   if (icc) icc.addEventListener('click', () => { state.pro.clipStart = ''; state.pro.clipEnd = ''; state.showInlineTrim = false; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
+  const icd = document.getElementById('inlineClipDownloadBtn');
+  if (icd) icd.addEventListener('click', () => {
+    if (ics && ics.value.trim()) state.pro.clipStart = ics.value.trim();
+    if (ice && ice.value.trim()) state.pro.clipEnd = ice.value.trim();
+    saveProPrefs();
+    triggerDownload({ url: m.url || urlInput.value.trim(), formatId: tiers[0]?.formatId || 'bestvideo+bestaudio/best', audioOnly: false, title: m.title, thumbnail: m.thumbnail });
+  });
   document.getElementById('cardPrefixInput').addEventListener('input', (e) => { state.customPrefix = e.target.value.trim(); });
 }
 
@@ -1524,6 +1531,15 @@ function renderJobs() {
     const pct = Math.max(0, Math.min(100, Number(j.percent || 0)));
     const isAct = ['queued','downloading','merging','verifying'].includes(j.status);
     const isP = j.status === 'paused', canR = j.status === 'failed' || j.status === 'cancelled';
+    const isIndeterminate = (j.status === 'downloading' || j.status === 'merging' || j.status === 'verifying') && pct < 1;
+    const isClipJob = Boolean(j.proOpts && (j.proOpts.clipStart || j.proOpts.clipEnd));
+    const phaseNote = isIndeterminate
+      ? (isClipJob
+          ? (isAr ? 'جاري قصّ وتحميل المقطع بدقة...' : 'Trimming & downloading clip...')
+          : (isAr ? 'جاري الاتصال وتجهيز البث...' : 'Connecting & preparing stream...'))
+      : (j.status === 'merging'
+          ? (isAr ? 'جاري الدمج والمعالجة...' : 'Merging & processing...')
+          : (j.status === 'verifying' ? (isAr ? 'جاري التحقق من الملف...' : 'Verifying file...') : ''));
     const friendlyErr = j.errorMessage ? formatJobError(j.errorMessage) : '';
 
     return '<div class="q-row">' +
@@ -1531,7 +1547,7 @@ function renderJobs() {
         '<div class="q-left">' +
           '<span class="pl-idx-badge" dir="ltr">#' + (idx + 1) + '</span>' +
           (j.thumbnail ? '<img class="q-thumb" src="' + esc(j.thumbnail) + '" alt="" />' : '') +
-          '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:8px"><span class="tag ' + tc + '">' + esc(j.status) + '</span><span class="q-title" dir="auto">' + esc(j.title) + '</span></div><div class="q-sub" dir="ltr">' + esc(j.filePath || j.proOpts?.outputDir || j.url) + '</div></div>' +
+          '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:8px"><span class="tag ' + tc + '">' + esc(j.status) + '</span>' + (isClipJob ? '<span class="tag t-neutral" dir="ltr">' + esc(j.proOpts.clipStart || '0:00') + '→' + esc(j.proOpts.clipEnd || 'End') + '</span>' : '') + '<span class="q-title" dir="auto">' + esc(j.title) + '</span></div><div class="q-sub" dir="ltr">' + esc(j.filePath || j.proOpts?.outputDir || j.url) + '</div></div>' +
         '</div>' +
         '<div style="display:flex;gap:5px">' +
           (isAct ? '<button class="btn btn-icon" data-pause="' + esc(j.downloadId) + '" title="Pause">' + SVG.pause + '</button>' : '') +
@@ -1543,8 +1559,8 @@ function renderJobs() {
         '</div>' +
       '</div>' +
       '<div class="q-mid">' +
-        '<div><div class="p-track"><div class="p-fill ' + fc + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-        '<div class="q-stats"><span dir="ltr"><strong>' + pct.toFixed(1) + '%</strong></span><span dir="ltr">' + esc(j.speed || '—') + '</span><span dir="ltr">' + fmtBytes(j.downloaded || j.fileSize) + ' / ' + fmtBytes(j.total || j.fileSize) + '</span><span dir="ltr">ETA ' + (j.eta != null ? fmtDur(j.eta) : '—') + '</span></div></div>' +
+        '<div><div class="p-track"><div class="p-fill ' + fc + (isIndeterminate ? ' indeterminate' : '') + '" style="width:' + (isIndeterminate ? '38' : pct.toFixed(1)) + '%"></div></div>' +
+        '<div class="q-stats">' + (phaseNote ? '<span style="color:var(--accent);font-weight:600">' + esc(phaseNote) + '</span>' : '<span dir="ltr"><strong>' + pct.toFixed(1) + '%</strong></span>') + '<span dir="ltr">' + esc(j.speed || '—') + '</span><span dir="ltr">' + fmtBytes(j.downloaded || j.fileSize) + ' / ' + fmtBytes(j.total || j.fileSize) + '</span><span dir="ltr">ETA ' + (j.eta != null ? fmtDur(j.eta) : '—') + '</span></div></div>' +
         '<div>' + buildSparklineSvg(j.speedHistory) + '</div>' +
       '</div>' +
       (friendlyErr ? '<div style="margin-top:8px;font-size:12px;color:var(--danger)" dir="auto">' + esc(friendlyErr) + '</div>' : '') +

@@ -112,7 +112,11 @@ export class YtDlpOutputParser {
    * Supports both the bulletproof pipe-delimited `NAZZEL_PROGRESS|...` / `NAZZEL_POST|...`
    * format and legacy JSON `{"_type":"progress"...}` format.
    */
-  parseProgressLine(line: string, url: string): IDownloadProgress | null {
+  parseProgressLine(
+    line: string,
+    url: string,
+    expectedDurationSec?: number | null,
+  ): IDownloadProgress | null {
     const trimmed = line.trim();
 
     if (trimmed.startsWith('NAZZEL_POST|')) {
@@ -124,6 +128,36 @@ export class YtDlpOutputParser {
         downloaded: 0,
         total: null,
         phase: 'merging',
+      };
+    }
+
+    // Parse ffmpeg live progress (used during --download-sections clip trims & HLS downloads)
+    const ffTimeMatch = trimmed.match(/\btime=(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?/);
+    if (ffTimeMatch) {
+      const hh = Number(ffTimeMatch[1]) || 0;
+      const mm = Number(ffTimeMatch[2]) || 0;
+      const ss = Number(ffTimeMatch[3]) || 0;
+      const frac = ffTimeMatch[4] ? Number(`0.${ffTimeMatch[4]}`) : 0;
+      const elapsedSec = hh * 3600 + mm * 60 + ss + frac;
+      const speedMatch = trimmed.match(/\bspeed=\s*([0-9.]+x)/i);
+      const speedVal = speedMatch ? speedMatch[1]! : null;
+      const speedNum = speedVal ? parseFloat(speedVal) : 0;
+      const pct =
+        expectedDurationSec && expectedDurationSec > 0
+          ? Math.max(1, Math.min(99, Number(((elapsedSec / expectedDurationSec) * 100).toFixed(1))))
+          : null;
+      const eta =
+        expectedDurationSec && expectedDurationSec > elapsedSec && speedNum > 0
+          ? Math.ceil((expectedDurationSec - elapsedSec) / speedNum)
+          : null;
+      return {
+        downloadId: url,
+        percent: pct,
+        speed: speedVal,
+        eta,
+        downloaded: 0,
+        total: null,
+        phase: 'downloading',
       };
     }
 

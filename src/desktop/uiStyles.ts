@@ -1396,6 +1396,14 @@ body.is-desktop #view-download.active {
 .p-fill { height: 100%; border-radius: 999px; background: var(--text); transition: width 0.22s ease; }
 .p-fill.ok { background: var(--success); }
 .p-fill.err { background: var(--danger); }
+.p-fill.indeterminate {
+  position: relative;
+  animation: nazzelSlideIndet 1.35s var(--ease-in-out) infinite;
+}
+@keyframes nazzelSlideIndet {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
 .q-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .q-stats strong { color: var(--text); }
 

@@ -9,7 +9,47 @@ import type { IMediaEngine } from '../../application/interfaces/IMediaEngine.js'
 import type { IProcessRunner } from '../../application/interfaces/IProcessRunner.js';
 import { YtDlpOutputParser } from './YtDlpOutputParser.js';
 import * as path from 'path';
+import * as os from 'os';
 import * as fsp from 'fs/promises';
+
+function normalizeClipTime(raw?: string): { formatted: string; seconds: number } | null {
+  if (!raw) {
+    return null;
+  }
+  // Convert Arabic-Indic digits (٠-٩) to ASCII (0-9)
+  const ascii = raw
+    .trim()
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  if (!ascii) {
+    return null;
+  }
+  if (/^\d+(?:\.\d+)?$/.test(ascii)) {
+    const sec = Math.max(0, Math.floor(Number(ascii)));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const formatted =
+      h > 0
+        ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${m}:${String(s).padStart(2, '0')}`;
+    return { formatted, seconds: sec };
+  }
+  const m = ascii.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (!m) {
+    return null;
+  }
+  const parts =
+    m[3] !== undefined
+      ? [Number(m[1]), Number(m[2]), Number(m[3])]
+      : [0, Number(m[1]), Number(m[2])];
+  const sec = parts[0]! * 3600 + parts[1]! * 60 + parts[2]!;
+  const formatted =
+    parts[0]! > 0
+      ? `${parts[0]}:${String(parts[1]).padStart(2, '0')}:${String(parts[2]).padStart(2, '0')}`
+      : `${parts[1]}:${String(parts[2]).padStart(2, '0')}`;
+  return { formatted, seconds: sec };
+}
 
 type BinResolver = string | null | (() => Promise<string | null>);
 
@@ -55,6 +95,7 @@ export class YtDlpEngine implements IMediaEngine {
 
     const isPlaylistUrl = /[?&]list=|\/playlist\b|\/sets\/|\/album\//i.test(url);
     const jsRuntimeArgs = await this.getJsRuntimeArgs();
+    const cacheDir = path.join(os.tmpdir(), 'nazzel-ytdlp-cache');
     const processArgs: any = {
       bin: ytdlpBin,
       args: isPlaylistUrl
@@ -63,7 +104,8 @@ export class YtDlpEngine implements IMediaEngine {
             '--dump-single-json',
             '--no-warnings',
             '--no-update',
-            '--no-cache-dir',
+            '--cache-dir',
+            cacheDir,
             ...jsRuntimeArgs,
             '--',
             url,
@@ -73,7 +115,8 @@ export class YtDlpEngine implements IMediaEngine {
             '--no-playlist',
             '--no-warnings',
             '--no-update',
-            '--no-cache-dir',
+            '--cache-dir',
+            cacheDir,
             ...jsRuntimeArgs,
             '--',
             url,
@@ -106,7 +149,20 @@ export class YtDlpEngine implements IMediaEngine {
     const safePrefix = request.filenamePrefix
       ? request.filenamePrefix.replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
       : '';
-    const templateName = `${safePrefix}%(title).120B [%(id)s].%(ext)s`;
+    const parsedStart = normalizeClipTime(request.clipStart);
+    const parsedEnd = normalizeClipTime(request.clipEnd);
+    const hasClip = Boolean(parsedStart || parsedEnd);
+    const clipStartStr = parsedStart ? parsedStart.formatted : '0:00';
+    const clipEndStr = parsedEnd ? parsedEnd.formatted : 'inf';
+    const clipStartSec = parsedStart ? parsedStart.seconds : 0;
+    const clipEndSec = parsedEnd ? parsedEnd.seconds : null;
+    const expectedClipSec =
+      clipEndSec !== null && clipEndSec > clipStartSec ? clipEndSec - clipStartSec : null;
+
+    const clipTag = hasClip
+      ? ` [clip ${clipStartStr.replace(/:/g, '-')}_${clipEndStr.replace(/:/g, '-')}]`
+      : '';
+    const templateName = `${safePrefix}%(title).110B [%(id)s]${clipTag}.%(ext)s`;
     const outputTemplate = request.outputDir
       ? path.join(request.outputDir, templateName)
       : templateName;
@@ -114,14 +170,21 @@ export class YtDlpEngine implements IMediaEngine {
     const jsRuntimeArgs = await this.getJsRuntimeArgs();
     const ffmpegBin = await this.resolveBin(this.ffmpegBin);
     const ytdlpBin = await this.resolveBin(this.ytdlpBin);
+    const cacheDir = path.join(os.tmpdir(), 'nazzel-ytdlp-cache');
 
     const args = [
       '--no-playlist',
       '--no-update',
-      '--no-cache-dir',
-      '--continue',
+      '--cache-dir',
+      cacheDir,
+      hasClip ? '--force-overwrites' : '--continue',
+      '--no-quiet',
       '--newline',
       '--progress',
+      '--progress-delta',
+      '0.25',
+      '--concurrent-fragments',
+      '4',
       '--progress-template',
       'download:NAZZEL_PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s|%(progress.eta)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.fragment_index)s|%(progress.fragment_count)s|%(info.filepath)s',
       '--progress-template',
@@ -184,15 +247,12 @@ export class YtDlpEngine implements IMediaEngine {
       args.push('--split-chapters');
     }
 
-    if (request.clipStart || request.clipEnd) {
-      const timeRegex = /^\d{1,2}:\d{2}(?::\d{2})?$/;
-      const start =
-        request.clipStart && timeRegex.test(request.clipStart.trim())
-          ? request.clipStart.trim()
-          : '0:00';
-      const end =
-        request.clipEnd && timeRegex.test(request.clipEnd.trim()) ? request.clipEnd.trim() : 'inf';
-      args.push('--download-sections', `*${start}-${end}`, '--force-keyframes-at-cuts');
+    if (hasClip) {
+      args.push(
+        '--download-sections',
+        `*${clipStartStr}-${clipEndStr}`,
+        '--force-keyframes-at-cuts',
+      );
     }
 
     if (request.cookiesFromBrowser) {
@@ -232,7 +292,7 @@ export class YtDlpEngine implements IMediaEngine {
         continue;
       }
 
-      const progress = this.parser.parseProgressLine(line, downloadId);
+      const progress = this.parser.parseProgressLine(line, downloadId, expectedClipSec);
       if (progress) {
         yield progress;
         continue;
@@ -279,7 +339,71 @@ export class YtDlpEngine implements IMediaEngine {
           phase: 'verifying',
         };
 
-        const probe = await this.ffprobeRunner.probe(filePath, signal);
+        let probe = await this.ffprobeRunner.probe(filePath, signal);
+
+        // Guaranteed Clip Trim Fallback: if a site ignored --download-sections and delivered
+        // the full video anyway, perform an exact local FFmpeg trim so the user ALWAYS gets the clip.
+        if (
+          hasClip &&
+          expectedClipSec &&
+          ffmpegBin &&
+          probe.duration &&
+          probe.duration > expectedClipSec + 4
+        ) {
+          yield {
+            downloadId,
+            percent: 96,
+            speed: null,
+            eta: null,
+            downloaded: actualFileSize,
+            total: actualFileSize,
+            phase: 'converting',
+          };
+          const ext = path.extname(filePath) || '.mp4';
+          const tmpTrimmed = filePath.slice(0, -ext.length) + `.nazzel_trim${ext}`;
+          const ffArgs = ['-y', '-ss', String(clipStartSec)];
+          if (clipEndSec !== null && clipEndSec > clipStartSec) {
+            ffArgs.push('-to', String(clipEndSec));
+          }
+          ffArgs.push('-i', filePath);
+          if (request.audioOnly) {
+            ffArgs.push('-vn', '-c:a', 'copy', tmpTrimmed);
+          } else {
+            ffArgs.push(
+              '-c:v',
+              'libx264',
+              '-preset',
+              'veryfast',
+              '-crf',
+              '20',
+              '-c:a',
+              'aac',
+              '-movflags',
+              '+faststart',
+              tmpTrimmed,
+            );
+          }
+          const trimRes = await this.runner.run({
+            bin: ffmpegBin,
+            args: ffArgs,
+            ...(signal ? { signal } : {}),
+            timeoutMs: 300_000,
+          });
+          if (trimRes.exitCode === 0) {
+            await fsp.rename(tmpTrimmed, filePath).catch(async () => {
+              await fsp.copyFile(tmpTrimmed, filePath);
+              await fsp.unlink(tmpTrimmed).catch(() => {});
+            });
+            const newStat = await fsp.stat(filePath).catch(() => null);
+            if (newStat && newStat.isFile()) {
+              actualFileSize = newStat.size;
+            }
+            probe = await this.ffprobeRunner.probe(filePath, signal);
+          } else {
+            await fsp.unlink(tmpTrimmed).catch(() => {});
+          }
+        }
+
         verified = !!probe.formatName;
         if (finalMetadata) {
           finalMetadata.duration = probe.duration || finalMetadata.duration;

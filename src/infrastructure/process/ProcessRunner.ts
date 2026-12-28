@@ -104,23 +104,84 @@ export class ProcessRunner implements IProcessRunner {
       });
     }
 
+    let stderrBuffer = '';
+    const lineQueue: string[] = [];
+    let notify: (() => void) | null = null;
+    let stdoutEnded = false;
+    let stderrEnded = false;
+
+    const wake = () => {
+      if (notify) {
+        const fn = notify;
+        notify = null;
+        fn();
+      }
+    };
+
+    const pushLine = (line: string) => {
+      lineQueue.push(line);
+      wake();
+    };
+
     const rl = createInterface({
       input: child.stdout as unknown as NodeJS.ReadableStream,
       crlfDelay: Infinity,
     });
+    rl.on('line', (line) => pushLine(line));
+    rl.on('close', () => {
+      stdoutEnded = true;
+      wake();
+    });
 
-    // Buffer stderr to attach to error if exitCode != 0
-    let stderrBuffer = '';
+    // Stream progress lines from stderr (yt-dlp --progress-template & ffmpeg \r progress)
+    // while keeping bounded stderrBuffer for error reporting on non-zero exit.
+    let stderrPartial = '';
     child.stderr.on('data', (chunk) => {
-      stderrBuffer += chunk.toString();
-      // Keep bounded buffer to avoid memory leaks
+      const text = chunk.toString();
+      stderrBuffer += text;
       if (stderrBuffer.length > 65536) {
         stderrBuffer = stderrBuffer.slice(-65536);
       }
+
+      stderrPartial += text;
+      const parts = stderrPartial.split(/\r\n|\n|\r/);
+      stderrPartial = parts.pop() ?? '';
+      for (const rawLine of parts) {
+        const trimmed = rawLine.trim();
+        if (
+          trimmed.startsWith('NAZZEL_PROGRESS|') ||
+          trimmed.startsWith('NAZZEL_POST|') ||
+          trimmed.startsWith('NAZZEL_FILEPATH|') ||
+          /\btime=\d{2}:\d{2}:\d{2}(?:\.\d+)?/.test(trimmed)
+        ) {
+          pushLine(trimmed);
+        }
+      }
+    });
+    child.stderr.on('end', () => {
+      stderrEnded = true;
+      wake();
+    });
+    child.stderr.on('close', () => {
+      stderrEnded = true;
+      wake();
     });
 
-    for await (const line of rl) {
-      yield line;
+    // Guarantee loop termination if the child settles/cancels before stream 'end' fires
+    void Promise.resolve(child).finally(() => {
+      stdoutEnded = true;
+      stderrEnded = true;
+      wake();
+    });
+
+    while (lineQueue.length > 0 || !stdoutEnded || !stderrEnded) {
+      if (lineQueue.length > 0) {
+        yield lineQueue.shift()!;
+      } else {
+        await new Promise<void>((resolve) => {
+          notify = resolve;
+        });
+      }
     }
 
     const result = await child;

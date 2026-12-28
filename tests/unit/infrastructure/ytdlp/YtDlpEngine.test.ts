@@ -171,5 +171,41 @@ describe('YtDlpEngine', () => {
       );
       expect(moved).toBe('G:\\Downloads\\My Video [jNQXAC9IVRw].mp4');
     });
+
+    it('parses ffmpeg stderr progress lines during clip trims and HLS downloads', () => {
+      const parser = new YtDlpOutputParser();
+      const line =
+        'frame=  360 fps= 60 q=24.0 size=    2048kB time=00:00:15.00 bitrate=1118.5kbits/s speed=2.0x';
+      const p = parser.parseProgressLine(line, 'dl-trim', 30);
+      expect(p).not.toBeNull();
+      expect(p?.percent).toBe(50);
+      expect(p?.speed).toBe('2.0x');
+      expect(p?.eta).toBe(8);
+    });
+
+    it('builds frame-accurate clip args with unique clip suffix and Arabic numeral normalization', async () => {
+      async function* emptyGenerator() {}
+      runner.spawn.mockReturnValueOnce(emptyGenerator() as any);
+
+      const gen = engine.download(
+        {
+          url: 'https://www.youtube.com/watch?v=abc',
+          outputDir: '/out',
+          clipStart: '٠:١٠',
+          clipEnd: '40',
+        },
+        'dl-clip',
+      );
+      await gen.next().catch(() => {});
+
+      const callArgs = runner.spawn.mock.calls[0]![0].args;
+      expect(callArgs).toContain('--download-sections');
+      expect(callArgs).toContain('*0:10-0:40');
+      expect(callArgs).toContain('--force-keyframes-at-cuts');
+      expect(callArgs).toContain('--force-overwrites');
+      expect(callArgs).toContain('--no-quiet');
+      const outIdx = callArgs.indexOf('-o');
+      expect(callArgs[outIdx + 1]).toContain('[clip 0-10_0-40]');
+    });
   });
 });
