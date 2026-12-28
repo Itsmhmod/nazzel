@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-28
+
+### Added
+- **Quiet In-App Update Banner**: Checks GitHub Releases once on startup and displays a non-intrusive download banner only when a newer version is available.
+- **Smart Clipboard Watcher (Opt-In)**: Optional toggle in `Settings → General` that detects copied media links and surfaces a 1-click floating `Analyze` pill.
+- **1-Click `Update yt-dlp` Button**: Dedicated quick-update button inside `Settings → Engine & Repair`.
+- **Official `winget` Manifests**: Added Microsoft `winget-pkgs` 1.6.0 manifests under `packaging/winget/`.
+
+### Fixed
+- **Exact Video File Sizes**: Removed inaccurate bitrate-based (`tbr` / `filesize_approx`) size guesses so quality cards display only exact server-reported byte sizes and download the exact measured stream.
+- **Website Mobile & Tablet Responsiveness**: Full responsive redesign (`<= 960px`, `<= 720px`, `<= 420px`), glassmorphic mobile navigation drawer, `minmax(0, 1fr)` Live Preview fix, and streamlined minimal `support.html`.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

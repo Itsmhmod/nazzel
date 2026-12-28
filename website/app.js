@@ -7,7 +7,7 @@ const I18N = {
     navCompare: 'Why Nazzel',
     navDownload: 'Download',
     navCta: 'Download Free',
-    heroBadge: 'v0.2.0 · Open Source · Windows, macOS & Linux',
+    heroBadge: 'v0.2.1 · Open Source · Windows, macOS & Linux',
     heroTitle1: 'Download anything.',
     heroTitle2: 'Convert offline. Zero ads.',
     heroDesc:
@@ -97,7 +97,7 @@ const I18N = {
     navCompare: 'ليه Nazzel؟',
     navDownload: 'التحميل',
     navCta: 'حمّل مجانًا',
-    heroBadge: 'v0.2.0 · مفتوح المصدر · ويندوز وماك ولينكس',
+    heroBadge: 'v0.2.1 · مفتوح المصدر · ويندوز وماك ولينكس',
     heroTitle1: 'حمّل أي محتوى.',
     heroTitle2: 'حوّل بدون إنترنت. بدون إعلانات.',
     heroDesc:
@@ -524,7 +524,7 @@ renderStudioStage('target');
 
 /* Cross-Platform Download Switcher — Live GitHub Releases Integration */
 const RELEASES_PAGE = 'https://github.com/Itsmhmod/nazzel/releases/latest';
-let liveRelease = { tag: 'v0.2.0', assets: [] };
+let liveRelease = { tag: 'v0.2.1', assets: [] };
 
 function findAsset(predicate) {
   return (liveRelease.assets || []).find((a) => predicate(String(a.name || '').toLowerCase())) || null;
