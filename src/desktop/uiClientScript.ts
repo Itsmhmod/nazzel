@@ -305,11 +305,11 @@ const I18N = {
     resetDefaultsBtn: 'إعادة ضبط المصنع',
     stGeneral: 'عام',
     stAppearance: 'المظهر',
-    stRules: 'قواعد التحميل',
+    stRules: 'خيارات التحميل',
     stEngine: 'المحرك والإصلاح',
     openBtn: 'فتح',
-    desktopIntegrationLbl: 'تكامل سطح المكتب',
-    desktopIntegrationHint: 'إنشاء أيقونة على سطح المكتب أو تفعيل إشعارات اكتمال التحميل',
+    desktopIntegrationLbl: 'اختصار سطح المكتب والإشعارات',
+    desktopIntegrationHint: 'إنشاء أيقونة للبرنامج على سطح المكتب أو تفعيل إشعارات اكتمال التحميل',
     themeSectionTitle: 'المظهر والألوان',
     themeSectionSub: 'اختر مظهرًا متناسقًا ومريحًا للعين',
     themeObsSub: 'داكن أحادي اللون',
@@ -343,25 +343,25 @@ const I18N = {
     cardTranscriptSub: 'نص نظيف للذكاء الاصطناعي و .SRT',
     cardFfmpegSub: 'MP3، حجم بالميجا، GIF وقص',
     cardMergeSub: 'دمج فوري بدون فقدان جودة',
-    cardThumbSub: 'استخراج صور الغلاف بأعلى دقة',
-    cardProbeSub: 'الكوديكس، البت ريت والمسارات',
-    trStageTitle: 'مستخرج النص والترجمة (Transcript)',
-    trStageSub: 'استخرج نص الفيديو النظيف (جاهز للتلخيص في ChatGPT/Gemini) أو ملف ترجمة .SRT',
+    cardThumbSub: 'تحميل صور الغلاف بأعلى دقة',
+    cardProbeSub: 'الجودة والصيغة والتفاصيل الفنية',
+    trStageTitle: 'استخراج النص والترجمة من الفيديو',
+    trStageSub: 'استخرج كلام الفيديو كنص نظيف جاهز للتلخيص بالذكاء الاصطناعي أو كملف ترجمة .SRT',
     trPh: 'الصق رابط أي فيديو يوتيوب...',
     trRunBtn: 'استخراج النص',
     opTargetSize: 'حجم محدد (MB)',
-    opTargetSizeSub: 'ديسكورد / واتساب بالظبط',
+    opTargetSizeSub: 'مناسب للواتساب وديسكورد بدقة',
     targetMbLbl: 'الحجم المطلوب:',
-    mergeStageTitle: 'دامج الفيديوهات السريع',
+    mergeStageTitle: 'دمج الفيديوهات بسرعة',
     mergeStageSub: 'ادمج فيديوهين أو أكثر في ملف MP4 واحد في ثواني بدون فقدان جودة',
     mergeAddBtn: 'إضافة فيديوهات...',
     mergeRunBtn: 'دمج الفيديوهات',
     optChapters: 'تقسيم حسب الفصول',
     optChaptersSub: 'حفظ كل فصل في يوتيوب كملف منفصل',
-    aqNone: 'بعد انتهاء الانتظار: لا شيء',
-    aqNotify: 'بعد الانتظار: تنبيه',
-    aqSleep: 'بعد الانتظار: وضع السكون',
-    aqShutdown: 'بعد الانتظار: إغلاق الجهاز (30ث)',
+    aqNone: 'بعد انتهاء التحميلات: لا شيء',
+    aqNotify: 'بعد التحميلات: تنبيه',
+    aqSleep: 'بعد التحميلات: وضع السكون',
+    aqShutdown: 'بعد التحميلات: إغلاق الجهاز (30ث)',
     clipWatchLbl: 'مراقبة الحافظة الذكية',
     clipWatchHint: 'اكتشاف روابط يوتيوب وتيك توك وإكس المنسوخة تلقائيًا مع زر تحليل سريع بضغطة واحدة',
     clipDetectedLbl: 'تم نسخ رابط فيديو',
@@ -382,10 +382,10 @@ const I18N = {
     ffmpegStageSub: 'حوّل واضغط واستخرج الصوت واكتم الفيديو وأنشئ GIF أو غيّر السرعة محليًا',
     offlineBadge: 'بدون إنترنت 100%',
     dropzoneHint: 'MP4, MKV, WebM, MOV, MP3, WAV, M4A',
-    thumbStageTitle: 'ساحب صور الغلاف بدقة HD',
-    thumbStageSub: 'استخرج واحفظ صورة الغلاف بأعلى دقة ممكنة من أي رابط يوتيوب أو تيك توك أو فيميو',
-    probeStageTitle: 'فاحص ملفات الميديا (FFprobe)',
-    probeStageSub: 'افحص صيغة الملف وكوديكس الفيديو والصوت والدقة والبت ريت والمسارات بدقة',
+    thumbStageTitle: 'تحميل صورة الغلاف بدقة HD',
+    thumbStageSub: 'احفظ صورة غلاف أي فيديو بأعلى دقة ممكنة من يوتيوب أو تيك توك أو فيميو',
+    probeStageTitle: 'فحص تفاصيل ملفات الفيديو والصوت',
+    probeStageSub: 'اعرف تفاصيل أي ملف على جهازك: الصيغة والدقة والمدة والحجم وجودة الصوت',
     probeDropHint: 'اختار أي ملف فيديو أو صوت لعرض مواصفاته التقنية',
     calcPh: 'الصق رابط أي بلاي ليست يوتيوب...',
     calcBtn: 'احسب المدة',
@@ -433,7 +433,7 @@ const I18N = {
     outputFolderHint: 'المكان الذي تُحفظ فيه الفيديوهات وقوائم التشغيل',
     browse: 'استعراض',
     defaultQualityLbl: 'الجودة الافتراضية',
-    defaultQualityHint: 'تُستخدم للتحميل السريع وسطر الأوامر',
+    defaultQualityHint: 'تُستخدم تلقائيًا عند التحميل السريع',
     concurrencyLbl: 'التحميلات المتزامنة',
     concurrencyHint: 'عدد الملفات التي تُحمّل في نفس الوقت (1–5)',
     retriesLbl: 'محاولات الإعادة',
@@ -443,22 +443,22 @@ const I18N = {
     drawerSub: 'تُطبق على الفيديو والبلاي ليست والروابط المتعددة',
     closeBtn: 'إغلاق',
     optMeta: 'صورة الغلاف والبيانات',
-    optMetaSub: 'دمج صورة الفيديو والتاجز',
+    optMetaSub: 'حفظ صورة الغلاف واسم القناة داخل الملف',
     optAutoFolder: 'مجلد تلقائي للبلاي ليست',
     optAutoFolderSub: 'مجلد مرقّم لكل قائمة تشغيل',
     optEmbedSubs: 'دمج الترجمة داخل الفيديو',
     optEmbedSubsSub: 'تضمين الترجمة تلقائيًا',
     optSaveSrt: 'حفظ ملف ترجمة .SRT منفصل',
     optSaveSrtSub: 'حفظ ملف .srt بجانب الفيديو',
-    optSponsor: 'تخطي الإعلانات (SponsorBlock)',
-    optSponsorSub: 'إزالة المقاطع الدعائية تلقائيًا',
+    optSponsor: 'حذف إعلانات الرعاة تلقائيًا',
+    optSponsorSub: 'تخطي المقاطع الإعلانية داخل الفيديو',
     optSubLangs: 'لغة الترجمة',
     optRateLimit: 'تحديد سرعة التحميل',
     optContainer: 'صيغة ملف الفيديو',
     optAudioFmt: 'صيغة الصوت',
-    optCookies: 'ملفات الكوكيز من المتصفح',
-    optProxy: 'رابط البروكسي',
-    optClipTrim: 'قص مقطع (من ← إلى)',
+    optCookies: 'تسجيل الدخول عبر المتصفح (للفيديوهات الخاصة)',
+    optProxy: 'استخدام بروكسي (اختياري)',
+    optClipTrim: 'قصّ مقطع (من ← إلى)',
     subEnAr: 'الإنجليزية والعربية',
     subAr: 'العربية فقط',
     subEn: 'الإنجليزية فقط',
@@ -1106,7 +1106,7 @@ function renderVideoCard() {
             '<div class="m-meta">' + (m.uploader ? '<span>' + esc(m.uploader) + '</span>' : '') + (m.viewCount ? '<span>' + Number(m.viewCount).toLocaleString() + (isAr ? ' مشاهدة' : ' views') + '</span>' : '') + '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
               '<button class="btn btn-cta btn-sm" data-pick="bestvideo+bestaudio/best" data-aud="0">' + SVG.download + ' ' + (isAr ? 'تحميل بأعلى جودة' : 'Download Best') + '</button>' +
-              '<button class="btn btn-sm" id="toggleStreamsBtn">' + (state.showAllFormats ? (isAr ? 'إخفاء الصيغ الخام' : 'Hide raw streams') : (isAr ? 'كل الصيغ الخام (' + formats.length + ')' : 'Raw streams (' + formats.length + ')')) + '</button>' +
+              '<button class="btn btn-sm" id="toggleStreamsBtn">' + (state.showAllFormats ? (isAr ? 'إخفاء الجودات الإضافية' : 'Hide raw streams') : (isAr ? 'كل الجودات المتاحة (' + formats.length + ')' : 'Raw streams (' + formats.length + ')')) + '</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1127,7 +1127,7 @@ function renderVideoCard() {
             '<button class="pill-toggle ' + (state.pro.splitChapters ? 'on' : '') + '" id="cardChaptersToggle" title="' + (isAr ? 'تقسيم الفيديو الطويل إلى ملفات منفصلة حسب فصول يوتيوب' : 'Split long video into separate files by YouTube chapters') + '">' + (isAr ? 'تقسيم حسب الفصول' : 'Split Chapters') + '</button>' +
             '<button class="pill-toggle ' + ((state.showInlineTrim || state.pro.clipStart || state.pro.clipEnd) ? 'on' : '') + '" id="cardTrimToggle" title="' + (isAr ? 'قص وتحميل مقطع محدد بالثانية بدون تحميل الفيديو كله' : 'Download only a specific clip segment (Start -> End)') + '">' + (isAr ? 'قصّ مقطع' : 'Trim Clip') + ((state.pro.clipStart || state.pro.clipEnd) ? ' (' + esc(state.pro.clipStart || '0:00') + '→' + esc(state.pro.clipEnd || 'End') + ')' : '') + '</button>' +
           '</div>' +
-          '<input id="cardPrefixInput" type="text" value="' + esc(state.customPrefix) + '" placeholder="' + (isAr ? 'بادئة اسم اختيارية...' : 'Optional filename prefix...') + '" style="height:28px;padding:0 10px;font-size:12px;width:190px" />' +
+          '<input id="cardPrefixInput" type="text" value="' + esc(state.customPrefix) + '" placeholder="' + (isAr ? 'اسم إضافي قبل الملف (اختياري)...' : 'Optional filename prefix...') + '" style="height:28px;padding:0 10px;font-size:12px;width:215px" />' +
         '</div>' +
         ((state.showInlineTrim || state.pro.clipStart || state.pro.clipEnd) ?
           (() => {
@@ -1918,11 +1918,11 @@ document.getElementById('runProbeBtn').addEventListener('click', async (e) => {
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'الصيغة' : 'Format') + '</div><div class="probe-v">' + esc(probe.formatName) + '</div></div>' +
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'المدة' : 'Duration') + '</div><div class="probe-v">' + fmtLongDur(probe.duration) + '</div></div>' +
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'الحجم' : 'Size') + '</div><div class="probe-v">' + fmtBytes(probe.size) + '</div></div>' +
-      '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'البت ريت' : 'Bitrate') + '</div><div class="probe-v">' + (probe.bitRate ? Math.round(probe.bitRate/1000)+' kbps' : '—') + '</div></div>' +
+      '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'معدل البيانات' : 'Bitrate') + '</div><div class="probe-v">' + (probe.bitRate ? Math.round(probe.bitRate/1000)+' kbps' : '—') + '</div></div>' +
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'الدقة' : 'Resolution') + '</div><div class="probe-v">' + (v && v.width ? v.width+'×'+v.height : 'Audio') + '</div></div>' +
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'الفيديو' : 'Video') + '</div><div class="probe-v">' + esc(v ? v.codecName.toUpperCase() : '—') + '</div></div>' +
       '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'الصوت' : 'Audio') + '</div><div class="probe-v">' + esc(a ? a.codecName.toUpperCase() : '—') + '</div></div>' +
-      '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'المسارات' : 'Streams') + '</div><div class="probe-v">' + (probe.streams ? probe.streams.length : 0) + '</div></div>' +
+      '<div class="probe-cell"><div class="probe-k">' + (isAr ? 'عدد المسارات' : 'Streams') + '</div><div class="probe-v">' + (probe.streams ? probe.streams.length : 0) + '</div></div>' +
     '</div></div>';
   } catch (err) { toast(err.message, true); }
 });
