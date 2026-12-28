@@ -3,259 +3,210 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Support Nazzel — Keep Open-Source Media Tools Free &amp; Ad-Free</title>
-  <meta name="description" content="Support the development of Nazzel, the 100% free and open-source desktop media downloader & offline FFmpeg studio." />
+  <title>Support Nazzel — Open-Source Media Downloader</title>
+  <meta name="description" content="Support the development of Nazzel — 100% free, open-source desktop media downloader & offline FFmpeg studio." />
   <meta name="theme-color" content="#09090b" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://itsmhmod.github.io/nazzel/support.html" />
-  <meta property="og:title" content="Support Nazzel Development" />
-  <meta property="og:description" content="Nazzel is 100% free & open source with zero ads. Support ongoing development directly." />
+  <meta property="og:title" content="Support Nazzel" />
+  <meta property="og:description" content="100% free & open source with zero ads. Support Nazzel development directly." />
   <meta property="og:image" content="https://itsmhmod.github.io/nazzel/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%2309090b' stroke='%233f3f46' stroke-width='2'/%3E%3Cpath d='M32 16v22' stroke='%23fafafa' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M22 30l10 10 10-10' fill='none' stroke='%23fafafa' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 47h28' stroke='%23fafafa' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='16' r='4' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
   <style>
-    .sup-page {
-      padding-top: 122px;
-      padding-bottom: 64px;
-      max-width: 940px;
-    }
-    .sup-hero {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-    .sup-heart-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      color: #fb7185;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 18px;
-    }
-    .sup-hero h1 {
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 900;
-      letter-spacing: -1.6px;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-    .sup-hero p {
-      color: var(--muted);
-      font-size: 16.5px;
-      max-width: 620px;
+    .sup-wrap {
+      max-width: 680px;
       margin: 0 auto;
-      line-height: 1.65;
-    }
-    .sup-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-      margin-bottom: 34px;
-    }
-    .sup-card-lg {
+      padding: 88px 20px 48px;
       position: relative;
-      padding: 28px;
-      border-radius: 20px;
+      z-index: 2;
+    }
+    .sup-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .sup-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      border-radius: 13px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      color: #fb7185;
+      display: grid;
+      place-items: center;
+    }
+    .sup-head h1 {
+      font-size: clamp(26px, 4.5vw, 38px);
+      font-weight: 800;
+      letter-spacing: -1.1px;
+      line-height: 1.15;
+    }
+    [dir="rtl"] .sup-head h1 { letter-spacing: 0; }
+    .sup-head p {
+      margin: 10px auto 0;
+      max-width: 480px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Unified Precision Grouped Panel (Linear / Raycast style) */
+    .wallet-panel {
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
-    .sup-card-lg:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.48);
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42);
-    }
-    .sup-card-title {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .sup-card-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .sup-code-box {
+    .wallet-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: #09090b;
-      border: 1px solid var(--border-strong);
-      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      letter-spacing: 0.6px;
+      gap: 16px;
+      padding: 18px 20px;
+      transition: background 0.2s ease;
     }
-    .sup-how {
-      font-size: 12px;
-      color: var(--muted);
-      padding-top: 10px;
+    .wallet-row + .wallet-row {
       border-top: 1px solid var(--border);
     }
-    .crypto-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .wallet-row:hover {
+      background: rgba(255, 255, 255, 0.025);
     }
-    .crypto-row {
+    .w-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .w-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .w-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .w-net {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+    .w-net.binance { background: rgba(243, 186, 47, 0.14); color: #f3ba2f; }
+    .w-net.trc { background: rgba(38, 161, 123, 0.15); color: #34d399; }
+    .w-net.bep { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+    .w-net.btc { background: rgba(247, 147, 26, 0.15); color: #fb923c; }
+    .w-addr {
+      display: block;
+      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text-2);
+      word-break: break-all;
+      line-height: 1.45;
+      user-select: all;
+    }
+    .w-copy {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    }
+    .w-copy:hover {
+      background: #27272e;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .w-copy:active { transform: scale(0.95); }
+
+    /* Compact Free Support Strip */
+    .free-strip {
+      margin-top: 20px;
       padding: 16px 20px;
       border-radius: 16px;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
-    }
-    .crypto-row:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.42);
-    }
-    .crypto-meta {
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 200px;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .crypto-pill {
+    .free-strip-lbl {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .free-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
       display: inline-flex;
       align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
     }
-    .crypto-pill.trc { background: rgba(38, 161, 123, 0.16); color: #34d399; border: 1px solid rgba(38, 161, 123, 0.35); }
-    .crypto-pill.bep { background: rgba(243, 186, 47, 0.16); color: #f3ba2f; border: 1px solid rgba(243, 186, 47, 0.35); }
-    .crypto-pill.btc { background: rgba(247, 147, 26, 0.16); color: #fb923c; border: 1px solid rgba(247, 147, 26, 0.35); }
-    .crypto-net { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-    .crypto-addr-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 260px;
-      justify-content: flex-end;
-    }
-    .crypto-addr {
-      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-      font-size: 13px;
-      color: var(--text);
-      background: #09090b;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      word-break: break-all;
-    }
-    .sup-subhead {
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.9px;
-      color: var(--muted);
-      margin: 44px 0 16px;
-      text-align: center;
-    }
-    .sup-pillars {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    .sup-pillar {
-      padding: 20px;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .sup-pillar h3 {
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .sup-pillar p {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .sup-free-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    .sup-free-card {
-      padding: 20px;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
-    }
-    .sup-free-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-    .sup-free-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
-    .sup-free-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .mini-btn:hover { background: #27272e; color: var(--text); }
+
     .sup-toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      padding: 10px 18px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 16px;
       border-radius: 999px;
       background: #fafafa;
       color: #09090b;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 999;
     }
     .sup-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    @media (max-width: 820px) {
-      .sup-page { padding-top: 86px; padding-bottom: 40px; }
-      .sup-hero { margin-bottom: 28px; }
-      .sup-hero p { font-size: 14.5px; }
-      .sup-cards-grid, .sup-pillars, .sup-free-grid { grid-template-columns: 1fr; }
-      .sup-card-lg { padding: 20px; border-radius: 16px; }
-      .sup-code-box { font-size: 14px; padding: 11px 12px; }
-      .crypto-row { padding: 14px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
-      .crypto-meta { min-width: 0; justify-content: space-between; }
-      .crypto-addr-wrap { min-width: 0; width: 100%; justify-content: space-between; }
-      .crypto-addr { font-size: 11.5px; flex: 1; min-width: 0; }
+
+    @media (max-width: 600px) {
+      .sup-wrap { padding: 64px 14px 36px; }
+      .wallet-row { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+      .w-copy { width: 100%; }
+      .free-strip { flex-direction: column; align-items: stretch; text-align: center; padding: 14px 16px; }
+      .free-strip-actions { justify-content: center; }
     }
   </style>
 </head>
 <body>
   <div class="aurora-wrap" aria-hidden="true">
     <div class="aurora-orb orb-1"></div>
-    <div class="aurora-orb orb-2"></div>
   </div>
 
   <!-- Floating Glassmorphic Pill Navbar -->
@@ -269,231 +220,105 @@
       </a>
 
       <div class="nav-actions">
-        <a href="./index.html" class="btn-pill-ghost" data-i18n="backHome">← Back to Home</a>
+        <a href="./index.html" class="btn-pill-ghost" data-i18n="backHome">← Home</a>
         <button class="btn-pill-ghost" id="langToggle" aria-label="Switch Language">عربي</button>
         <a href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" class="btn-pill-ghost gh-btn">GitHub</a>
       </div>
     </nav>
   </header>
 
-  <main class="container sup-page">
-    <section class="sup-hero">
-      <div class="sup-heart-pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <span data-i18n="kicker">100% Free · Open Source · Zero Ads</span>
+  <main class="sup-wrap">
+    <section class="sup-head">
+      <div class="sup-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
-      <h1 data-i18n="title">Support Nazzel Development</h1>
-      <p data-i18n="subtitle">Nazzel is built independently and shared completely free with zero ads, zero tracking, and zero paywalls. If it saves you time every week, consider supporting its ongoing development.</p>
+      <h1 data-i18n="title">Support Nazzel</h1>
+      <p data-i18n="subtitle">Nazzel is 100% free, open-source, and ad-free. If it saves you time, you can support ongoing development directly.</p>
     </section>
 
-    <!-- Direct Support Cards -->
-    <section class="sup-cards-grid">
-      <article class="sup-card-lg">
-        <div class="sup-top">
-          <span class="sup-badge binance">Binance Pay</span>
-          <span class="sup-region" data-i18n="globalTag">Global · 0% Fees</span>
+    <section class="wallet-panel" aria-label="Support methods">
+      <div class="wallet-row">
+        <div class="w-left">
+          <div class="w-top">
+            <span class="w-name">Binance Pay (UID)</span>
+            <span class="w-net binance" data-i18n="netZero">0% Fees · Instant</span>
+          </div>
+          <code class="w-addr" dir="ltr">1079524436</code>
         </div>
-        <div>
-          <div class="sup-card-title" data-i18n="binanceTitle">Binance Pay ID (UID)</div>
-          <p class="sup-card-desc" data-i18n="binanceDesc">Fast, zero-fee international support from anywhere in the world directly via Binance Pay.</p>
-        </div>
-        <div class="sup-code-box" dir="ltr">
-          <span>1079524436</span>
-          <button class="cli-copy-btn" data-copy="1079524436" data-i18n="copy">Copy</button>
-        </div>
-        <div class="sup-how" data-i18n="binanceHow">Open Binance App → Pay → Send → Enter Pay ID / UID</div>
-      </article>
-
-      <article class="sup-card-lg">
-        <div class="sup-top">
-          <span class="sup-badge vodafone">Vodafone Cash · InstaPay</span>
-          <span class="sup-region" data-i18n="egyptTag">Egypt · Instant</span>
-        </div>
-        <div>
-          <div class="sup-card-title" data-i18n="vodafoneTitle">Vodafone Cash / InstaPay Wallet</div>
-          <p class="sup-card-desc" data-i18n="vodafoneDesc">Instant local support inside Egypt via Vodafone Cash, Ana Vodafone, or InstaPay (Digital Wallet option).</p>
-        </div>
-        <div class="sup-code-box" dir="ltr">
-          <span>01022429669</span>
-          <button class="cli-copy-btn" data-copy="01022429669" data-i18n="copy">Copy</button>
-        </div>
-        <div class="sup-how" data-i18n="vodafoneHow">Vodafone Cash or InstaPay → Digital Wallet → 01022429669</div>
-      </article>
-    </section>
-
-    <!-- Direct On-Chain Crypto Wallets (Works from ANY Wallet Worldwide) -->
-    <h2 class="sup-subhead" data-i18n="cryptoHead">Direct Crypto Wallets (MetaMask · Coinbase · Trust Wallet · Any Exchange)</h2>
-    <section class="crypto-list">
-      <div class="crypto-row">
-        <div class="crypto-meta">
-          <span class="crypto-pill trc">USDT</span>
-          <span class="crypto-net">Tron (TRC20)</span>
-        </div>
-        <div class="crypto-addr-wrap" dir="ltr">
-          <code class="crypto-addr">TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP</code>
-          <button class="cli-copy-btn" data-copy="TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP" data-i18n="copy">Copy</button>
-        </div>
+        <button class="w-copy" data-copy="1079524436" data-i18n="copy">Copy</button>
       </div>
 
-      <div class="crypto-row">
-        <div class="crypto-meta">
-          <span class="crypto-pill bep">USDT / BNB / ETH</span>
-          <span class="crypto-net">BNB Smart Chain (BEP20)</span>
+      <div class="wallet-row">
+        <div class="w-left">
+          <div class="w-top">
+            <span class="w-name">USDT</span>
+            <span class="w-net trc">Tron · TRC20</span>
+          </div>
+          <code class="w-addr" dir="ltr">TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP</code>
         </div>
-        <div class="crypto-addr-wrap" dir="ltr">
-          <code class="crypto-addr">0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c</code>
-          <button class="cli-copy-btn" data-copy="0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c" data-i18n="copy">Copy</button>
-        </div>
+        <button class="w-copy" data-copy="TCoBzcbrR2a8DzWbQvijCUDJoSMzxZ3DyP" data-i18n="copy">Copy</button>
       </div>
 
-      <div class="crypto-row">
-        <div class="crypto-meta">
-          <span class="crypto-pill btc">BTC</span>
-          <span class="crypto-net">Bitcoin Network</span>
+      <div class="wallet-row">
+        <div class="w-left">
+          <div class="w-top">
+            <span class="w-name">USDT / BNB / ETH</span>
+            <span class="w-net bep">BNB Smart Chain · BEP20</span>
+          </div>
+          <code class="w-addr" dir="ltr">0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c</code>
         </div>
-        <div class="crypto-addr-wrap" dir="ltr">
-          <code class="crypto-addr">16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q</code>
-          <button class="cli-copy-btn" data-copy="16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q" data-i18n="copy">Copy</button>
+        <button class="w-copy" data-copy="0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c" data-i18n="copy">Copy</button>
+      </div>
+
+      <div class="wallet-row">
+        <div class="w-left">
+          <div class="w-top">
+            <span class="w-name">Bitcoin (BTC)</span>
+            <span class="w-net btc">Bitcoin Network</span>
+          </div>
+          <code class="w-addr" dir="ltr">16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q</code>
         </div>
+        <button class="w-copy" data-copy="16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q" data-i18n="copy">Copy</button>
       </div>
     </section>
 
-    <!-- Where Your Support Goes -->
-    <h2 class="sup-subhead" data-i18n="whereHead">Where Your Support Goes</h2>
-    <section class="sup-pillars">
-      <div class="sup-pillar">
-        <h3 data-i18n="p1Title">Code Signing Certificates</h3>
-        <p data-i18n="p1Desc">Funds official Windows &amp; Apple Developer signing certificates so installs never show SmartScreen or Gatekeeper warnings.</p>
-      </div>
-      <div class="sup-pillar">
-        <h3 data-i18n="p2Title">Continuous Updates</h3>
-        <p data-i18n="p2Desc">Keeps yt-dlp, FFmpeg, playlist tools, and offline Media Studio utilities fast, reliable, and updated across Windows, macOS &amp; Linux.</p>
-      </div>
-      <div class="sup-pillar">
-        <h3 data-i18n="p3Title">Zero Ads Forever</h3>
-        <p data-i18n="p3Desc">Guarantees Nazzel stays 100% ad-free, telemetry-free, and MIT open source for students, creators, and developers everywhere.</p>
-      </div>
-    </section>
-
-    <!-- Free Ways to Help -->
-    <h2 class="sup-subhead" data-i18n="freeHead">Other Ways to Support (100% Free)</h2>
-    <section class="sup-free-grid">
-      <div class="sup-free-card">
-        <div>
-          <h3 data-i18n="f1Title">Star on GitHub</h3>
-          <p data-i18n="f1Desc">A single GitHub star boosts visibility and helps thousands discover ad-free open-source software.</p>
-        </div>
-        <a href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" class="btn-secondary" style="justify-content:center" data-i18n="f1Btn">Star Nazzel</a>
-      </div>
-
-      <div class="sup-free-card">
-        <div>
-          <h3 data-i18n="f2Title">Share with Friends</h3>
-          <p data-i18n="f2Desc">Tell friends, students, or video editors who are tired of popup-filled download websites.</p>
-        </div>
-        <button class="btn-secondary" style="justify-content:center;cursor:pointer" data-copy="https://itsmhmod.github.io/nazzel/" data-i18n="f2Btn">Copy Website Link</button>
-      </div>
-
-      <div class="sup-free-card">
-        <div>
-          <h3 data-i18n="f3Title">Report Bugs &amp; Ideas</h3>
-          <p data-i18n="f3Desc">Suggest new Media Tools Studio features or report any site issue directly on GitHub Issues.</p>
-        </div>
-        <a href="https://github.com/Itsmhmod/nazzel/issues" target="_blank" rel="noopener" class="btn-secondary" style="justify-content:center" data-i18n="f3Btn">Open Issues</a>
+    <section class="free-strip">
+      <span class="free-strip-lbl" data-i18n="freeLbl">Prefer a free way to help?</span>
+      <div class="free-strip-actions">
+        <a href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener" class="mini-btn" data-i18n="starBtn">Star on GitHub</a>
+        <button class="mini-btn" data-copy="https://itsmhmod.github.io/nazzel/" data-i18n="shareBtn">Share Website</button>
+        <a href="https://github.com/Itsmhmod/nazzel/issues" target="_blank" rel="noopener" class="mini-btn" data-i18n="issueBtn">Report Issue</a>
       </div>
     </section>
   </main>
-
-  <footer class="footer container">
-    <div class="footer-left" dir="ltr">
-      <span class="brand-mark sm">
-        <svg width="14" height="14" viewBox="0 0 64 64" fill="none"><path d="M32 14v24" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M20 29l12 12 12-12" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 49h32" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="14" r="5" fill="#38bdf8"/></svg>
-      </span>
-      <strong>Nazzel</strong>
-      <span class="footer-muted">· MIT Open Source</span>
-    </div>
-    <div class="footer-links">
-      <a href="./index.html" data-i18n="backHomeClean">Home</a>
-      <a href="https://github.com/Itsmhmod/nazzel/releases" target="_blank" rel="noopener" data-i18n="releasesLbl">Releases</a>
-      <a href="https://github.com/Itsmhmod/nazzel" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </footer>
 
   <div class="sup-toast" id="supToast">Copied!</div>
 
   <script>
     const I18N = {
       en: {
-        backHome: '← Back to Home',
-        backHomeClean: 'Home',
-        releasesLbl: 'Releases',
-        kicker: '100% Free · Open Source · Zero Ads',
-        title: 'Support Nazzel Development',
-        subtitle: 'Nazzel is built independently and shared completely free with zero ads, zero tracking, and zero paywalls. If it saves you time every week, consider supporting its ongoing development.',
-        globalTag: 'Global · 0% Fees',
-        binanceTitle: 'Binance Pay ID (UID)',
-        binanceDesc: 'Fast, zero-fee international support from anywhere in the world directly via Binance Pay.',
-        binanceHow: 'Open Binance App → Pay → Send → Enter Pay ID / UID',
-        egyptTag: 'Egypt · Instant',
-        vodafoneTitle: 'Vodafone Cash / InstaPay Wallet',
-        vodafoneDesc: 'Instant local support inside Egypt via Vodafone Cash, Ana Vodafone, or InstaPay (Digital Wallet option).',
-        vodafoneHow: 'Vodafone Cash or InstaPay → Digital Wallet → 01022429669',
+        backHome: '← Home',
+        title: 'Support Nazzel',
+        subtitle: 'Nazzel is 100% free, open-source, and ad-free. If it saves you time, you can support ongoing development directly.',
+        netZero: '0% Fees · Instant',
         copy: 'Copy',
         copied: 'Copied to clipboard!',
-        cryptoHead: 'Direct Crypto Wallets (MetaMask · Coinbase · Trust Wallet · Any Exchange)',
-        whereHead: 'Where Your Support Goes',
-        p1Title: 'Code Signing Certificates',
-        p1Desc: 'Funds official Windows & Apple Developer signing certificates so installs never show SmartScreen or Gatekeeper warnings.',
-        p2Title: 'Continuous Updates',
-        p2Desc: 'Keeps yt-dlp, FFmpeg, playlist tools, and offline Media Studio utilities fast, reliable, and updated across Windows, macOS & Linux.',
-        p3Title: 'Zero Ads Forever',
-        p3Desc: 'Guarantees Nazzel stays 100% ad-free, telemetry-free, and MIT open source for students, creators, and developers everywhere.',
-        freeHead: 'Other Ways to Support (100% Free)',
-        f1Title: 'Star on GitHub',
-        f1Desc: 'A single GitHub star boosts visibility and helps thousands discover ad-free open-source software.',
-        f1Btn: 'Star Nazzel',
-        f2Title: 'Share with Friends',
-        f2Desc: 'Tell friends, students, or video editors who are tired of popup-filled download websites.',
-        f2Btn: 'Copy Website Link',
-        f3Title: 'Report Bugs & Ideas',
-        f3Desc: 'Suggest new Media Tools Studio features or report any site issue directly on GitHub Issues.',
-        f3Btn: 'Open Issues',
+        freeLbl: 'Prefer a free way to help?',
+        starBtn: 'Star on GitHub',
+        shareBtn: 'Share Website',
+        issueBtn: 'Report Issue',
       },
       ar: {
-        backHome: 'العودة للرئيسية →',
-        backHomeClean: 'الرئيسية',
-        releasesLbl: 'الإصدارات',
-        kicker: 'مجاني 100% · مفتوح المصدر · بدون إعلانات',
+        backHome: 'الرئيسية →',
         title: 'ادعم تطوير Nazzel',
-        subtitle: 'مشروع Nazzel مبني بمجهود فردي ومجاني بالكامل بدون أي إعلانات أو تتبع أو اشتراكات. لو البرنامج وفر عليك وقت ومجهود، دعمك يساعد على استمراره وتطويره.',
-        globalTag: 'عالميًا · بدون عمولة',
-        binanceTitle: 'معرّف Binance Pay (UID)',
-        binanceDesc: 'دعم دولي فوري وبدون عمولة من أي مكان في العالم مباشرة عبر Binance Pay.',
-        binanceHow: 'افتح تطبيق Binance ← Pay ← Send ← أدخل رقم الـ UID',
-        egyptTag: 'داخل مصر · فوري',
-        vodafoneTitle: 'فودافون كاش / محفظة إنستا باي',
-        vodafoneDesc: 'دعم فوري داخل مصر عبر فودافون كاش أو تطبيق أنا فودافون أو عبر إنستا باي (خانة المحفظة الإلكترونية).',
-        vodafoneHow: 'فودافون كاش أو InstaPay ← محفظة إلكترونية ← 01022429669',
+        subtitle: 'البرنامج مجاني ومفتوح المصدر 100% بدون أي إعلانات. لو وفّر عليك وقت، تقدر تدعم استمرار التطوير مباشرة.',
+        netZero: 'بدون عمولة · فوري',
         copy: 'نسخ',
         copied: 'تم النسخ للحافظة!',
-        cryptoHead: 'التحويل المباشر بالعملات الرقمية (من أي محفظة في العالم)',
-        whereHead: 'كيف يُستخدم دعمك؟',
-        p1Title: 'شهادات توقيع رسمية',
-        p1Desc: 'توفير شهادات توقيع Windows و Apple Developer حتى يعمل التثبيت بدون أي تحذيرات نظام.',
-        p2Title: 'تطوير وتحديث مستمر',
-        p2Desc: 'تحديث مستمر لأدوات التحميل واستوديو FFmpeg ودعم Windows و macOS و Linux بأعلى كفاءة.',
-        p3Title: 'مجاني بدون إعلانات للأبد',
-        p3Desc: 'ضمان بقاء Nazzel مجانيًا ومفتوح المصدر 100% بدون أي إعلانات أو تتبع للطلاب والمبدعين.',
-        freeHead: 'طرق أخرى مجانية للدعم',
-        f1Title: 'نجمة على GitHub',
-        f1Desc: 'نجمة واحدة على المستودع تساعد آلاف المستخدمين في اكتشاف البرنامج.',
-        f1Btn: 'أعطِ نجمة على GitHub',
-        f2Title: 'شارك البرنامج',
-        f2Desc: 'شاركه مع أصدقائك أو الطلاب أو صناع المحتوى اللي تعبوا من مواقع التحميل المليئة بالإعلانات.',
-        f2Btn: 'نسخ رابط الموقع',
-        f3Title: 'اقتراحات وبلاغات',
-        f3Desc: 'اقترح أدوات جديدة لاستوديو الوسائط أو بلّغ عن أي مشكلة مباشرة عبر GitHub Issues.',
-        f3Btn: 'فتح GitHub Issues',
+        freeLbl: 'طرق دعم مجانية:',
+        starBtn: 'نجمة على GitHub',
+        shareBtn: 'مشاركة الموقع',
+        issueBtn: 'إبلاغ عن مشكلة',
       },
     };
 
@@ -518,13 +343,12 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1700);
     }
 
     document.querySelectorAll('[data-copy]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const val = btn.dataset.copy || '';
-        await navigator.clipboard.writeText(val).catch(() => {});
+        await navigator.clipboard.writeText(btn.dataset.copy || '').catch(() => {});
         showToast(I18N[lang].copied);
       });
     });
