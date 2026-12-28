@@ -1386,19 +1386,33 @@ function renderJobs() {
   const indexed = state.jobs.map((j, idx) => ({ j, idx }));
   indexed.sort((a, b) => rank(a.j.status) - rank(b.j.status) || a.idx - b.idx);
 
+  function formatJobError(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/no space left on device|errno 28|enospc/i.test(s)) {
+      return isAr
+        ? 'القرص ممتلئ! لا توجد مساحة كافية في مجلد الحفظ — غيّر مجلد الحفظ إلى قرص آخر (مثل D: أو G:) من الإعدادات.'
+        : 'Disk is full! Not enough free space in the save folder — choose another drive in Settings.';
+    }
+    const errIdx = s.lastIndexOf('ERROR:');
+    if (errIdx >= 0) return s.slice(errIdx).trim();
+    return s;
+  }
+
   wrap.innerHTML = '<div class="list-frame">' + indexed.map(({ j, idx }) => {
     const tc = j.status === 'completed' ? 't-ok' : j.status === 'failed' ? 't-err' : (j.status === 'paused' || j.status === 'cancelled') ? 't-warn' : 't-accent';
     const fc = j.status === 'completed' ? 'ok' : j.status === 'failed' ? 'err' : '';
     const pct = Math.max(0, Math.min(100, Number(j.percent || 0)));
     const isAct = ['queued','downloading','merging','verifying'].includes(j.status);
     const isP = j.status === 'paused', canR = j.status === 'failed' || j.status === 'cancelled';
+    const friendlyErr = j.errorMessage ? formatJobError(j.errorMessage) : '';
 
     return '<div class="q-row">' +
       '<div class="q-top">' +
         '<div class="q-left">' +
-          '<span class="pl-idx-badge">#' + (idx + 1) + '</span>' +
+          '<span class="pl-idx-badge" dir="ltr">#' + (idx + 1) + '</span>' +
           (j.thumbnail ? '<img class="q-thumb" src="' + esc(j.thumbnail) + '" alt="" />' : '') +
-          '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:8px"><span class="tag ' + tc + '">' + esc(j.status) + '</span><span class="q-title" dir="auto">' + esc(j.title) + '</span></div><div class="q-sub">' + esc(j.filePath || j.proOpts?.outputDir || j.url) + '</div></div>' +
+          '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:8px"><span class="tag ' + tc + '">' + esc(j.status) + '</span><span class="q-title" dir="auto">' + esc(j.title) + '</span></div><div class="q-sub" dir="ltr">' + esc(j.filePath || j.proOpts?.outputDir || j.url) + '</div></div>' +
         '</div>' +
         '<div style="display:flex;gap:5px">' +
           (isAct ? '<button class="btn btn-icon" data-pause="' + esc(j.downloadId) + '" title="Pause">' + SVG.pause + '</button>' : '') +
@@ -1411,10 +1425,10 @@ function renderJobs() {
       '</div>' +
       '<div class="q-mid">' +
         '<div><div class="p-track"><div class="p-fill ' + fc + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-        '<div class="q-stats"><span><strong>' + pct.toFixed(1) + '%</strong></span><span>' + esc(j.speed || '—') + '</span><span>' + fmtBytes(j.downloaded || j.fileSize) + ' / ' + fmtBytes(j.total || j.fileSize) + '</span><span>ETA ' + (j.eta != null ? fmtDur(j.eta) : '—') + '</span></div></div>' +
+        '<div class="q-stats"><span dir="ltr"><strong>' + pct.toFixed(1) + '%</strong></span><span dir="ltr">' + esc(j.speed || '—') + '</span><span dir="ltr">' + fmtBytes(j.downloaded || j.fileSize) + ' / ' + fmtBytes(j.total || j.fileSize) + '</span><span dir="ltr">ETA ' + (j.eta != null ? fmtDur(j.eta) : '—') + '</span></div></div>' +
         '<div>' + buildSparklineSvg(j.speedHistory) + '</div>' +
       '</div>' +
-      (j.errorMessage ? '<div style="margin-top:8px;font-size:12px;color:var(--danger)">' + esc(j.errorMessage) + '</div>' : '') +
+      (friendlyErr ? '<div style="margin-top:8px;font-size:12px;color:var(--danger)" dir="auto">' + esc(friendlyErr) + '</div>' : '') +
     '</div>';
   }).join('') + '</div>';
 

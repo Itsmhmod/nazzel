@@ -62,6 +62,7 @@ export class YtDlpEngine implements IMediaEngine {
             '--flat-playlist',
             '--dump-single-json',
             '--no-warnings',
+            '--no-update',
             '--no-cache-dir',
             ...jsRuntimeArgs,
             '--',
@@ -71,6 +72,7 @@ export class YtDlpEngine implements IMediaEngine {
             '--dump-json',
             '--no-playlist',
             '--no-warnings',
+            '--no-update',
             '--no-cache-dir',
             ...jsRuntimeArgs,
             '--',
@@ -115,6 +117,7 @@ export class YtDlpEngine implements IMediaEngine {
 
     const args = [
       '--no-playlist',
+      '--no-update',
       '--no-cache-dir',
       '--continue',
       '--newline',
