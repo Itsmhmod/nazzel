@@ -1050,14 +1050,82 @@ body.is-desktop #view-download.active {
 [data-theme="snow"] .sched-input { color-scheme: light; }
 .trim-bar {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--rail-bg);
+  animation: expandReveal 0.34s var(--ease-out-expo);
+}
+.trim-top-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 18px;
-  border-top: 1px solid var(--border);
-  background: var(--rail-bg);
-  animation: expandReveal 0.34s var(--ease-out-expo);
+}
+.trim-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trim-slider-wrap {
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+}
+.trim-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.trim-fill {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  pointer-events: none;
+}
+.trim-range {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+}
+.trim-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cta-bg);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform 0.16s ease;
+}
+.trim-range::-webkit-slider-thumb:hover { transform: scale(1.18); }
+.trim-range::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.08); }
+.trim-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .ai-prompt-bar {
   display: flex;

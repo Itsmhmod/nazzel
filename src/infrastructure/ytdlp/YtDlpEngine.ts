@@ -192,7 +192,7 @@ export class YtDlpEngine implements IMediaEngine {
           : '0:00';
       const end =
         request.clipEnd && timeRegex.test(request.clipEnd.trim()) ? request.clipEnd.trim() : 'inf';
-      args.push('--download-sections', `*${start}-${end}`);
+      args.push('--download-sections', `*${start}-${end}`, '--force-keyframes-at-cuts');
     }
 
     if (request.cookiesFromBrowser) {

@@ -883,6 +883,11 @@ async function analyzeCurrentUrl() {
   const ctrl = new AbortController();
   state.analyzeController = ctrl;
   state.customPrefix = '';
+  state.showInlineTrim = false;
+  state.pro.clipStart = '';
+  state.pro.clipEnd = '';
+  saveProPrefs();
+  syncProDrawerInputs();
 
   analyzeBtn.disabled = true;
   analyzeBtn.innerHTML = '<span class="spin"></span>';
@@ -1125,16 +1130,52 @@ function renderVideoCard() {
           '<input id="cardPrefixInput" type="text" value="' + esc(state.customPrefix) + '" placeholder="' + (isAr ? 'بادئة اسم اختيارية...' : 'Optional filename prefix...') + '" style="height:28px;padding:0 10px;font-size:12px;width:190px" />' +
         '</div>' +
         ((state.showInlineTrim || state.pro.clipStart || state.pro.clipEnd) ?
-          '<div class="trim-bar">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-              '<span style="font-size:12px;font-weight:700;color:var(--accent)">' + (isAr ? 'تحديد المقطع:' : 'Clip Range:') + '</span>' +
-              '<input id="inlineClipStart" type="text" dir="ltr" value="' + esc(state.pro.clipStart || '') + '" placeholder="00:00" style="width:86px;height:30px;padding:0 9px;font-size:12px" />' +
-              '<span class="rtl-flip" style="color:var(--dim)">→</span>' +
-              '<input id="inlineClipEnd" type="text" dir="ltr" value="' + esc(state.pro.clipEnd || '') + '" placeholder="01:30" style="width:86px;height:30px;padding:0 9px;font-size:12px" />' +
-              '<span style="font-size:11.5px;color:var(--muted)">' + (isAr ? 'يحمّل هذا الجزء فقط بدلاً من الفيديو كاملًا' : 'Downloads only this clip segment') + '</span>' +
-            '</div>' +
-            '<button class="btn btn-ghost btn-sm" id="inlineClipClearBtn" style="height:28px">' + (isAr ? 'إلغاء القص' : 'Clear Trim') + '</button>' +
-          '</div>' : '') +
+          (() => {
+            const totalSec = Math.max(1, Math.floor(Number(m.duration) || 0));
+            const parseTimeToSec = (str, fallback) => {
+              if (!str) return fallback;
+              const p = String(str).trim().split(':').map(Number);
+              if (p.some(isNaN)) return fallback;
+              if (p.length === 2) return Math.max(0, Math.min(totalSec, p[0] * 60 + p[1]));
+              if (p.length === 3) return Math.max(0, Math.min(totalSec, p[0] * 3600 + p[1] * 60 + p[2]));
+              return fallback;
+            };
+            const sSec = parseTimeToSec(state.pro.clipStart, 0);
+            const eSec = Math.max(sSec + 1, parseTimeToSec(state.pro.clipEnd, totalSec));
+            const leftPct = totalSec > 0 ? (sSec / totalSec) * 100 : 0;
+            const widthPct = totalSec > 0 ? Math.max(1, ((eSec - sSec) / totalSec) * 100) : 100;
+            const clipDur = Math.max(1, eSec - sSec);
+            return '<div class="trim-bar">' +
+              '<div class="trim-top-row">' +
+                '<div style="display:flex;align-items:center;gap:8px">' +
+                  '<span style="font-size:12.5px;font-weight:700;color:var(--accent)">' + (isAr ? 'قصّ المقطع بدقة الثانية' : 'Frame-Accurate Clip Trimmer') + '</span>' +
+                  '<span class="tag t-accent" id="trimDurBadge">' + (isAr ? 'المدة: ' : 'Length: ') + fmtLongDur(clipDur) + '</span>' +
+                '</div>' +
+                '<div class="trim-presets">' +
+                  '<button class="btn btn-sm" style="height:26px;font-size:11px" data-trim-preset="first30">' + (isAr ? 'أول 30ث' : 'First 30s') + '</button>' +
+                  '<button class="btn btn-sm" style="height:26px;font-size:11px" data-trim-preset="first60">' + (isAr ? 'أول دقيقة' : 'First 1m') + '</button>' +
+                  '<button class="btn btn-sm" style="height:26px;font-size:11px" data-trim-preset="last30">' + (isAr ? 'آخر 30ث' : 'Last 30s') + '</button>' +
+                  '<button class="btn btn-ghost btn-sm" id="inlineClipClearBtn" style="height:26px;font-size:11px">' + (isAr ? 'إلغاء القص' : 'Reset') + '</button>' +
+                '</div>' +
+              '</div>' +
+              (m.duration > 1 ?
+                '<div class="trim-slider-wrap">' +
+                  '<div class="trim-track"><div class="trim-fill" id="trimFill" style="left:' + leftPct.toFixed(2) + '%;width:' + widthPct.toFixed(2) + '%"></div></div>' +
+                  '<input class="trim-range" id="trimRangeStart" type="range" min="0" max="' + totalSec + '" step="1" value="' + sSec + '" />' +
+                  '<input class="trim-range" id="trimRangeEnd" type="range" min="1" max="' + totalSec + '" step="1" value="' + Math.min(totalSec, eSec) + '" />' +
+                '</div>' : '') +
+              '<div class="trim-bottom-row">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                  '<span style="font-size:11.5px;color:var(--muted);font-weight:600">' + (isAr ? 'البداية:' : 'Start:') + '</span>' +
+                  '<input id="inlineClipStart" type="text" dir="ltr" value="' + esc(state.pro.clipStart || fmtDur(sSec)) + '" placeholder="0:00" style="width:82px;height:30px;padding:0 9px;font-size:12px;text-align:center" />' +
+                  '<span class="rtl-flip" style="color:var(--dim)">→</span>' +
+                  '<span style="font-size:11.5px;color:var(--muted);font-weight:600">' + (isAr ? 'النهاية:' : 'End:') + '</span>' +
+                  '<input id="inlineClipEnd" type="text" dir="ltr" value="' + esc(state.pro.clipEnd || fmtDur(Math.min(totalSec, eSec))) + '" placeholder="' + fmtDur(totalSec) + '" style="width:82px;height:30px;padding:0 9px;font-size:12px;text-align:center" />' +
+                '</div>' +
+                '<span style="font-size:11.5px;color:var(--muted)">' + (isAr ? 'اسحب المؤشرين أو اكتب الوقت ثم اختر الجودة للتحميل' : 'Drag handles or type times, then click any quality to download') + '</span>' +
+              '</div>' +
+            '</div>';
+          })() : '') +
         (state.showAllFormats ?
           '<div class="streams-reveal">' +
           '<div style="padding:10px 18px 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">' +
@@ -1169,6 +1210,48 @@ function renderVideoCard() {
   const ics = document.getElementById('inlineClipStart');
   const ice = document.getElementById('inlineClipEnd');
   const icc = document.getElementById('inlineClipClearBtn');
+  const rStart = document.getElementById('trimRangeStart');
+  const rEnd = document.getElementById('trimRangeEnd');
+  const tFill = document.getElementById('trimFill');
+  const tDur = document.getElementById('trimDurBadge');
+  const totalDurSec = Math.max(1, Math.floor(Number(m.duration) || 0));
+
+  const syncTrimFromSliders = () => {
+    if (!rStart || !rEnd) return;
+    let s = Number(rStart.value) || 0;
+    let e = Number(rEnd.value) || totalDurSec;
+    if (s >= e) {
+      s = Math.max(0, e - 1);
+      rStart.value = String(s);
+    }
+    state.pro.clipStart = fmtDur(s);
+    state.pro.clipEnd = fmtDur(e);
+    if (ics) ics.value = state.pro.clipStart;
+    if (ice) ice.value = state.pro.clipEnd;
+    if (tFill) {
+      tFill.style.left = ((s / totalDurSec) * 100).toFixed(2) + '%';
+      tFill.style.width = Math.max(1, ((e - s) / totalDurSec) * 100).toFixed(2) + '%';
+    }
+    if (tDur) tDur.textContent = (isAr ? 'المدة: ' : 'Length: ') + fmtLongDur(Math.max(1, e - s));
+    saveProPrefs();
+    syncProDrawerInputs();
+  };
+  if (rStart) rStart.addEventListener('input', syncTrimFromSliders);
+  if (rEnd) rEnd.addEventListener('input', syncTrimFromSliders);
+
+  area.querySelectorAll('[data-trim-preset]').forEach(btn => btn.addEventListener('click', () => {
+    const p = btn.dataset.trimPreset;
+    let s = 0, e = totalDurSec;
+    if (p === 'first30') { s = 0; e = Math.min(totalDurSec, 30); }
+    else if (p === 'first60') { s = 0; e = Math.min(totalDurSec, 60); }
+    else if (p === 'last30') { s = Math.max(0, totalDurSec - 30); e = totalDurSec; }
+    state.pro.clipStart = fmtDur(s);
+    state.pro.clipEnd = fmtDur(e);
+    saveProPrefs();
+    syncProDrawerInputs();
+    renderVideoCard();
+  }));
+
   if (ics) ics.addEventListener('input', (e) => { state.pro.clipStart = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
   if (ice) ice.addEventListener('input', (e) => { state.pro.clipEnd = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
   if (icc) icc.addEventListener('click', () => { state.pro.clipStart = ''; state.pro.clipEnd = ''; state.showInlineTrim = false; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
