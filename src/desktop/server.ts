@@ -546,6 +546,35 @@ export async function startDesktopServer(
   const analyzeCache = new Map<string, { info: unknown; expiresAt: number }>();
   const ANALYZE_CACHE_TTL_MS = 10 * 60 * 1000;
   let afterQueueAction: 'none' | 'notify' | 'sleep' | 'shutdown' = 'none';
+  let scheduledStartAt: string | null = null;
+  let scheduleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  interface WatchlistEntry {
+    url: string;
+    title: string;
+    syncedIds: string[];
+    lastSyncedAt: string;
+    totalCount: number;
+  }
+
+  const getWatchlistPath = () =>
+    path.join(path.dirname(root.configManager.get().historyFile), 'watchlist.json');
+
+  const loadWatchlist = async (): Promise<WatchlistEntry[]> => {
+    try {
+      const raw = await fsp.readFile(getWatchlistPath(), 'utf-8');
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as WatchlistEntry[]) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveWatchlist = async (items: WatchlistEntry[]): Promise<void> => {
+    const filePath = getWatchlistPath();
+    await fsp.mkdir(path.dirname(filePath), { recursive: true });
+    await fsp.writeFile(filePath, JSON.stringify(items, null, 2), 'utf-8');
+  };
   const sseClients = new Set<http.ServerResponse>();
   const localProcessRunner = new ProcessRunner();
   const mediaTools = new MediaToolsService(localProcessRunner, root.depManager);
@@ -758,6 +787,42 @@ export async function startDesktopServer(
         'Cache-Control': 'public, max-age=86400',
       });
       res.end(NAZZEL_WEB_MANIFEST);
+      return;
+    }
+
+    // Browser Extension Bridge (loopback-only, strictly chrome-extension:// or moz-extension://)
+    if (pathname === '/api/extension/send') {
+      const origin = typeof req.headers['origin'] === 'string' ? req.headers['origin'] : '';
+      const isExtOrigin =
+        origin.startsWith('chrome-extension://') || origin.startsWith('moz-extension://');
+      if (isExtOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      }
+      if (method === 'OPTIONS') {
+        res.writeHead(isExtOrigin ? 204 : 403);
+        res.end();
+        return;
+      }
+      if (!isExtOrigin || method !== 'POST') {
+        sendJson(res, 403, { error: 'Forbidden' });
+        return;
+      }
+      try {
+        const body = await readJsonBody(req);
+        const url = typeof body['url'] === 'string' ? body['url'].trim() : '';
+        if (!/^https?:\/\//i.test(url)) {
+          sendJson(res, 400, { error: 'Valid HTTP(S) URL is required' });
+          return;
+        }
+        const quickMode =
+          body['mode'] === 'best' || body['mode'] === 'audio' ? String(body['mode']) : 'analyze';
+        broadcast('extension_url', { url, mode: quickMode });
+        sendJson(res, 200, { ok: true, mode: quickMode });
+      } catch (err) {
+        sendJson(res, 400, { error: err instanceof Error ? err.message : 'Invalid request' });
+      }
       return;
     }
 
@@ -1145,6 +1210,165 @@ export async function startDesktopServer(
           afterQueueAction = val as typeof afterQueueAction;
         }
         sendJson(res, 200, { action: afterQueueAction });
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/schedule-queue') {
+        sendJson(res, 200, { startAt: scheduledStartAt });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/schedule-queue') {
+        const body = await readJsonBody(req);
+        const raw = typeof body['startAt'] === 'string' ? body['startAt'].trim() : '';
+        if (scheduleTimer) {
+          clearTimeout(scheduleTimer);
+          scheduleTimer = null;
+        }
+        if (!raw) {
+          scheduledStartAt = null;
+          broadcast('schedule_update', { startAt: null });
+          sendJson(res, 200, { startAt: null });
+          return;
+        }
+        const m = raw.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+        if (!m) {
+          sendJson(res, 400, { error: 'Time must be HH:MM (24h)' });
+          return;
+        }
+        const hh = Number(m[1]);
+        const mm = Number(m[2]);
+        const now = new Date();
+        const target = new Date(now);
+        target.setHours(hh, mm, 0, 0);
+        if (target.getTime() <= now.getTime()) {
+          target.setDate(target.getDate() + 1);
+        }
+        const delayMs = target.getTime() - now.getTime();
+        scheduledStartAt = raw;
+
+        // Pause currently active/queued jobs so they wait until scheduled time
+        for (const job of jobs.values()) {
+          if (['queued', 'downloading', 'merging', 'verifying'].includes(job.status)) {
+            job.status = 'paused';
+            root.orchestrator.pause(job.downloadId);
+          }
+        }
+        broadcast('jobs_update', { jobs: Array.from(jobs.values()) });
+        broadcast('schedule_update', { startAt: scheduledStartAt });
+
+        scheduleTimer = setTimeout(() => {
+          scheduleTimer = null;
+          const startedAt = scheduledStartAt;
+          scheduledStartAt = null;
+          const pausedJobs = Array.from(jobs.values()).filter((j) => j.status === 'paused');
+          for (const oldJob of pausedJobs) {
+            jobs.delete(oldJob.downloadId);
+            enqueueDesktopJob(
+              oldJob.url,
+              oldJob.formatId,
+              oldJob.audioOnly,
+              oldJob.title,
+              oldJob.thumbnail,
+              oldJob.proOpts,
+            );
+          }
+          broadcast('schedule_triggered', { startAt: startedAt, resumed: pausedJobs.length });
+          broadcast('schedule_update', { startAt: null });
+          broadcast('jobs_update', { jobs: Array.from(jobs.values()) });
+        }, delayMs);
+
+        sendJson(res, 200, { startAt: scheduledStartAt, delayMs });
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/watchlist') {
+        const items = await loadWatchlist();
+        sendJson(res, 200, { items });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/watchlist') {
+        const body = await readJsonBody(req);
+        const url = typeof body['url'] === 'string' ? body['url'].trim() : '';
+        const title = typeof body['title'] === 'string' ? body['title'].trim() : url;
+        const syncedIds = Array.isArray(body['syncedIds'])
+          ? body['syncedIds'].map((x) => String(x)).filter(Boolean)
+          : [];
+        if (!url) {
+          sendJson(res, 400, { error: 'Playlist URL is required' });
+          return;
+        }
+        const items = await loadWatchlist();
+        const existingIdx = items.findIndex((i) => i.url === url);
+        const entry: WatchlistEntry = {
+          url,
+          title: title || url,
+          syncedIds: Array.from(
+            new Set([...(existingIdx >= 0 ? items[existingIdx]!.syncedIds : []), ...syncedIds]),
+          ),
+          lastSyncedAt: new Date().toISOString(),
+          totalCount: Math.max(
+            syncedIds.length,
+            existingIdx >= 0 ? items[existingIdx]!.totalCount : 0,
+          ),
+        };
+        if (existingIdx >= 0) {
+          items[existingIdx] = entry;
+        } else {
+          items.unshift(entry);
+        }
+        await saveWatchlist(items);
+        sendJson(res, 200, { items });
+        return;
+      }
+
+      if (method === 'DELETE' && pathname === '/api/watchlist') {
+        const body = await readJsonBody(req);
+        const url = typeof body['url'] === 'string' ? body['url'].trim() : '';
+        const items = (await loadWatchlist()).filter((i) => i.url !== url);
+        await saveWatchlist(items);
+        sendJson(res, 200, { items });
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/api/watchlist/sync') {
+        const body = await readJsonBody(req);
+        const url = typeof body['url'] === 'string' ? body['url'].trim() : '';
+        if (!url) {
+          sendJson(res, 400, { error: 'Playlist URL is required' });
+          return;
+        }
+        const items = await loadWatchlist();
+        const entry = items.find((i) => i.url === url);
+        if (!entry) {
+          sendJson(res, 404, { error: 'Playlist not found in watchlist' });
+          return;
+        }
+        const info = await root.orchestrator.analyze(url, crypto.randomUUID());
+        const plItems = info.isPlaylist && info.playlistItems ? info.playlistItems : [];
+        const seen = new Set(entry.syncedIds);
+        const newItems = plItems.filter((it) => it.id && !seen.has(it.id));
+        const baseOut = root.configManager.get().outputDir;
+        const folderName = sanitizeFolderName(entry.title || info.title || 'Playlist');
+        const targetDir = path.join(baseOut, folderName);
+        for (const it of newItems) {
+          enqueueDesktopJob(
+            it.url,
+            'bestvideo+bestaudio/best',
+            false,
+            it.title,
+            it.thumbnail ?? undefined,
+            { outputDir: targetDir },
+          );
+          seen.add(it.id);
+        }
+        entry.syncedIds = Array.from(seen);
+        entry.totalCount = plItems.length;
+        entry.lastSyncedAt = new Date().toISOString();
+        await saveWatchlist(items);
+        broadcast('jobs_update', { jobs: Array.from(jobs.values()) });
+        sendJson(res, 200, { added: newItems.length, total: plItems.length, items });
         return;
       }
 

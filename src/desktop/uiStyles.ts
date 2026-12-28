@@ -1028,6 +1028,48 @@ body.is-desktop #view-download.active {
   animation: paneEnter 0.38s var(--ease-out-expo);
 }
 .update-banner.show { display: flex; }
+.sched-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 5px 0 8px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sched-input {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  color-scheme: dark;
+}
+[data-theme="snow"] .sched-input { color-scheme: light; }
+.trim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--rail-bg);
+  animation: expandReveal 0.34s var(--ease-out-expo);
+}
+.ai-prompt-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+}
 .mini-track {
   width: 96px;
   height: 5px;

@@ -35,6 +35,9 @@ const state = {
   playlistRangeTo: 1,
   formatFilter: 'all',
   showAllFormats: false,
+  showInlineTrim: false,
+  scheduledStartAt: null,
+  watchlist: [],
   jobs: [],
   history: [],
   historyFilter: 'all',
@@ -108,6 +111,7 @@ const I18N = {
     clipDetectedLbl: 'Video link copied',
     updateYtdlpBtn: 'Update yt-dlp',
     downloadUpdateBtn: 'Download Update',
+    scheduleSetBtn: 'Schedule',
     resetDefaultsBtn: 'Reset Defaults',
     stGeneral: 'General',
     stAppearance: 'Appearance',
@@ -363,6 +367,7 @@ const I18N = {
     clipDetectedLbl: 'تم نسخ رابط فيديو',
     updateYtdlpBtn: 'تحديث yt-dlp',
     downloadUpdateBtn: 'تحميل التحديث',
+    scheduleSetBtn: 'جدولة',
     supportTitle: 'ادعم تطوير Nazzel',
     supportHint: 'البرنامج مجاني ومفتوح المصدر 100% بدون أي إعلانات. دعمك يساعد على استمرار التطوير والتحديث.',
     starGithubBtn: 'نجمة على GitHub',
@@ -1115,9 +1120,21 @@ function renderVideoCard() {
             '<button class="pill-toggle ' + (state.pro.embedSubtitles ? 'on' : '') + '" id="cardSubToggle" title="' + (isAr ? 'تحميل ودمج ملفات الترجمة المتاحة داخل الفيديو' : 'Download and embed available video captions') + '">' + (isAr ? 'إضافة الترجمة (عربي/إنجليزي)' : 'Include Captions (AR/EN)') + '</button>' +
             '<button class="pill-toggle ' + (state.pro.sponsorBlock ? 'on' : '') + '" id="cardSponsorToggle" title="' + (isAr ? 'حذف مقاطع إعلانات الرعاة من الفيديو تلقائيًا عبر SponsorBlock' : 'Automatically cut in-video sponsor segments via SponsorBlock') + '">' + (isAr ? 'حذف إعلانات الرعاة تلقائيًا' : 'Auto-Cut Sponsor Ads') + '</button>' +
             '<button class="pill-toggle ' + (state.pro.splitChapters ? 'on' : '') + '" id="cardChaptersToggle" title="' + (isAr ? 'تقسيم الفيديو الطويل إلى ملفات منفصلة حسب فصول يوتيوب' : 'Split long video into separate files by YouTube chapters') + '">' + (isAr ? 'تقسيم حسب الفصول' : 'Split Chapters') + '</button>' +
+            '<button class="pill-toggle ' + ((state.showInlineTrim || state.pro.clipStart || state.pro.clipEnd) ? 'on' : '') + '" id="cardTrimToggle" title="' + (isAr ? 'قص وتحميل مقطع محدد بالثانية بدون تحميل الفيديو كله' : 'Download only a specific clip segment (Start -> End)') + '">' + (isAr ? 'قصّ مقطع' : 'Trim Clip') + ((state.pro.clipStart || state.pro.clipEnd) ? ' (' + esc(state.pro.clipStart || '0:00') + '→' + esc(state.pro.clipEnd || 'End') + ')' : '') + '</button>' +
           '</div>' +
           '<input id="cardPrefixInput" type="text" value="' + esc(state.customPrefix) + '" placeholder="' + (isAr ? 'بادئة اسم اختيارية...' : 'Optional filename prefix...') + '" style="height:28px;padding:0 10px;font-size:12px;width:190px" />' +
         '</div>' +
+        ((state.showInlineTrim || state.pro.clipStart || state.pro.clipEnd) ?
+          '<div class="trim-bar">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<span style="font-size:12px;font-weight:700;color:var(--accent)">' + (isAr ? 'تحديد المقطع:' : 'Clip Range:') + '</span>' +
+              '<input id="inlineClipStart" type="text" dir="ltr" value="' + esc(state.pro.clipStart || '') + '" placeholder="00:00" style="width:86px;height:30px;padding:0 9px;font-size:12px" />' +
+              '<span class="rtl-flip" style="color:var(--dim)">→</span>' +
+              '<input id="inlineClipEnd" type="text" dir="ltr" value="' + esc(state.pro.clipEnd || '') + '" placeholder="01:30" style="width:86px;height:30px;padding:0 9px;font-size:12px" />' +
+              '<span style="font-size:11.5px;color:var(--muted)">' + (isAr ? 'يحمّل هذا الجزء فقط بدلاً من الفيديو كاملًا' : 'Downloads only this clip segment') + '</span>' +
+            '</div>' +
+            '<button class="btn btn-ghost btn-sm" id="inlineClipClearBtn" style="height:28px">' + (isAr ? 'إلغاء القص' : 'Clear Trim') + '</button>' +
+          '</div>' : '') +
         (state.showAllFormats ?
           '<div class="streams-reveal">' +
           '<div style="padding:10px 18px 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">' +
@@ -1148,6 +1165,13 @@ function renderVideoCard() {
   document.getElementById('cardSubToggle').addEventListener('click', () => { state.pro.embedSubtitles = !state.pro.embedSubtitles; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
   document.getElementById('cardSponsorToggle').addEventListener('click', () => { state.pro.sponsorBlock = !state.pro.sponsorBlock; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
   document.getElementById('cardChaptersToggle').addEventListener('click', () => { state.pro.splitChapters = !state.pro.splitChapters; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
+  document.getElementById('cardTrimToggle').addEventListener('click', () => { state.showInlineTrim = !state.showInlineTrim; renderVideoCard(); });
+  const ics = document.getElementById('inlineClipStart');
+  const ice = document.getElementById('inlineClipEnd');
+  const icc = document.getElementById('inlineClipClearBtn');
+  if (ics) ics.addEventListener('input', (e) => { state.pro.clipStart = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
+  if (ice) ice.addEventListener('input', (e) => { state.pro.clipEnd = e.target.value.trim(); saveProPrefs(); syncProDrawerInputs(); });
+  if (icc) icc.addEventListener('click', () => { state.pro.clipStart = ''; state.pro.clipEnd = ''; state.showInlineTrim = false; saveProPrefs(); syncProDrawerInputs(); renderVideoCard(); });
   document.getElementById('cardPrefixInput').addEventListener('input', (e) => { state.customPrefix = e.target.value.trim(); });
 }
 
@@ -1200,6 +1224,7 @@ function renderPlaylistCard() {
             (m.uploader ? '<div style="font-size:12.5px;color:var(--muted)">' + esc(m.uploader) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+            '<button class="btn btn-ghost btn-sm" id="plWatchlistBtn" title="' + (isAr ? 'حفظ البلاي ليست لمزامنة الحلقات الجديدة تلقائيًا لاحقًا' : 'Save playlist to Watchlist to sync only new videos later') + '">' + (isAr ? 'متابعة التحديثات' : 'Watchlist Sync') + '</button>' +
             '<button class="btn btn-ghost btn-sm" id="plCopyUrlsBtn" title="' + (isAr ? 'نسخ روابط الفيديوهات المحددة' : 'Copy selected video URLs') + '">' + SVG.copy + ' ' + (isAr ? 'نسخ الروابط' : 'Copy URLs') + '</button>' +
             '<button class="btn btn-ghost btn-sm" id="plOpenCalcBtn" title="' + (isAr ? 'حساب مدة البلاي ليست بالسرعات المختلفة' : 'Open playlist duration & study calculator') + '">' + (isAr ? 'حاسبة المدة' : 'Duration Calc') + '</button>' +
             '<button class="btn btn-cta btn-sm" style="height:36px;padding:0 16px" id="plDownloadBtn" ' + (selCount===0?'disabled':'') + '>' + SVG.download + ' ' + (isAr ? 'تحميل المحدد (' + selCount + ')' : 'Download Selected (' + selCount + ')') + '</button>' +
@@ -1298,6 +1323,17 @@ function renderPlaylistCard() {
     if (!selectedItems.length) { toast(isAr ? 'لم يتم تحديد أي فيديو' : 'No videos selected', true); return; }
     await navigator.clipboard.writeText(selectedItems.map(i => i.url).join('\\n')).catch(() => {});
     toast((isAr ? 'تم نسخ ' : 'Copied ') + selectedItems.length + (isAr ? ' رابط' : ' URLs'));
+  });
+  document.getElementById('plWatchlistBtn').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/watchlist', {
+        method: 'POST',
+        body: JSON.stringify({ url: m.url || urlInput.value.trim(), title: m.title, syncedIds: all.map(i => i.id).filter(Boolean) })
+      });
+      state.watchlist = res.items || [];
+      renderWatchlist();
+      toast(isAr ? 'تمت إضافة البلاي ليست لقائمة المتابعة في الانتظار' : 'Saved to Watchlist in Queue');
+    } catch (err) { toast(err.message, true); }
   });
   document.getElementById('plOpenCalcBtn').addEventListener('click', () => {
     state.calcPlaylist = { title: m.title, items: all };
@@ -1450,6 +1486,86 @@ document.getElementById('retryFailedBtn').addEventListener('click', () => { api(
 document.getElementById('cancelAllBtn').addEventListener('click', () => { api('/api/cancel-all', { method: 'POST' }); toast(state.lang === 'ar' ? 'تم إلغاء الكل' : 'Cancelled all'); });
 document.getElementById('clearFinishedBtn').addEventListener('click', () => api('/api/clear-finished', { method: 'POST' }));
 
+// Schedule Queue Controls
+function renderScheduleBanner() {
+  const b = document.getElementById('scheduleBanner');
+  const clr = document.getElementById('scheduleClearBtn');
+  if (!b) return;
+  const isAr = state.lang === 'ar';
+  if (!state.scheduledStartAt) {
+    b.classList.remove('show');
+    if (clr) clr.style.display = 'none';
+    return;
+  }
+  if (clr) clr.style.display = 'inline-grid';
+  b.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px"><span class="tag t-accent">' + (isAr ? 'مجدول' : 'SCHEDULED') + '</span><span style="font-size:12.5px;font-weight:600">' + (isAr ? 'سيبدأ التحميل تلقائيًا الساعة ' : 'Queue will automatically start at ') + '<strong dir="ltr">' + esc(state.scheduledStartAt) + '</strong></span></div>' +
+    '<button class="btn btn-sm" id="schedBannerCancel">' + (isAr ? 'إلغاء الجدولة' : 'Cancel Schedule') + '</button>';
+  b.classList.add('show');
+  document.getElementById('schedBannerCancel')?.addEventListener('click', () => clearScheduleQueue());
+}
+async function clearScheduleQueue() {
+  await api('/api/schedule-queue', { method: 'POST', body: JSON.stringify({ startAt: null }) }).catch(() => {});
+  state.scheduledStartAt = null;
+  renderScheduleBanner();
+  toast(state.lang === 'ar' ? 'تم إلغاء الجدولة' : 'Schedule cleared');
+}
+document.getElementById('scheduleSetBtn')?.addEventListener('click', async () => {
+  const val = (document.getElementById('scheduleTimeInput')?.value || '').trim();
+  if (!val) { toast(state.lang === 'ar' ? 'اختر وقت البدء أولًا' : 'Pick a start time first', true); return; }
+  try {
+    const res = await api('/api/schedule-queue', { method: 'POST', body: JSON.stringify({ startAt: val }) });
+    state.scheduledStartAt = res.startAt;
+    renderScheduleBanner();
+    toast((state.lang === 'ar' ? 'تمت الجدولة للساعة ' : 'Scheduled for ') + val);
+  } catch (err) { toast(err.message, true); }
+});
+document.getElementById('scheduleClearBtn')?.addEventListener('click', clearScheduleQueue);
+
+// Smart Playlist Watchlist (Sync New Videos Only)
+async function loadWatchlist() {
+  try {
+    const { items } = await api('/api/watchlist');
+    state.watchlist = items || [];
+    renderWatchlist();
+  } catch {}
+}
+function renderWatchlist() {
+  const area = document.getElementById('watchlistArea');
+  if (!area) return;
+  if (!state.watchlist.length) { area.innerHTML = ''; return; }
+  const isAr = state.lang === 'ar';
+  area.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+      '<span style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px">' + (isAr ? 'قوائم التشغيل المتابَعة (مزامنة الجديد فقط)' : 'Playlist Watchlist (Sync New Only)') + '</span>' +
+    '</div>' +
+    '<div class="list-frame">' + state.watchlist.map(w =>
+      '<div class="recent-item">' +
+        '<div style="min-width:0;flex:1"><div class="recent-name" dir="auto">' + esc(w.title) + '</div><div class="recent-meta">' + (w.syncedIds?.length || 0) + (isAr ? ' فيديو متابَع · آخر مزامنة ' : ' tracked · synced ') + new Date(w.lastSyncedAt).toLocaleDateString() + '</div></div>' +
+        '<div style="display:flex;gap:6px"><button class="btn btn-cta btn-sm" style="height:30px" data-wl-sync="' + esc(w.url) + '">' + (isAr ? 'مزامنة الجديد' : 'Sync New') + '</button><button class="btn btn-danger btn-icon" style="width:30px;height:30px" data-wl-del="' + esc(w.url) + '">' + SVG.x + '</button></div>' +
+      '</div>'
+    ).join('') + '</div>';
+
+  area.querySelectorAll('[data-wl-sync]').forEach(btn => btn.addEventListener('click', async () => {
+    const url = btn.dataset.wlSync;
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+    try {
+      const res = await api('/api/watchlist/sync', { method: 'POST', body: JSON.stringify({ url }) });
+      state.watchlist = res.items || state.watchlist;
+      renderWatchlist();
+      toast(res.added > 0
+        ? (isAr ? 'تمت إضافة ' + res.added + ' فيديو جديد للانتظار!' : 'Queued ' + res.added + ' new videos!')
+        : (isAr ? 'لا توجد فيديوهات جديدة حاليًا' : 'Already up to date (0 new videos)'));
+    } catch (err) { toast(err.message, true); }
+    finally { btn.disabled = false; renderWatchlist(); }
+  }));
+  area.querySelectorAll('[data-wl-del]').forEach(btn => btn.addEventListener('click', async () => {
+    const res = await api('/api/watchlist', { method: 'DELETE', body: JSON.stringify({ url: btn.dataset.wlDel }) });
+    state.watchlist = res.items || [];
+    renderWatchlist();
+  }));
+}
+
 // Tools Hub
 document.querySelectorAll('[data-tool-tab]').forEach(btn => btn.addEventListener('click', () => {
   const tab = btn.dataset.toolTab;
@@ -1561,12 +1677,25 @@ function renderTranscriptResult() {
           '<button class="btn btn-sm" id="trSaveSrtBtn">.SRT</button>' +
         '</div>' +
       '</div>' +
+      '<div class="ai-prompt-bar">' +
+        '<span style="font-size:11.5px;font-weight:700;color:var(--accent)">' + (isAr ? 'نسخ جاهز للذكاء الاصطناعي (ChatGPT / Gemini):' : 'Copy AI-Ready Prompt:') + '</span>' +
+        '<button class="btn btn-sm" style="height:28px" id="trAiSumBtn">' + (isAr ? 'تلخيص شامل' : 'Summarize') + '</button>' +
+        '<button class="btn btn-sm" style="height:28px" id="trAiKeyBtn">' + (isAr ? 'أهم النقاط' : 'Key Takeaways') + '</button>' +
+        '<button class="btn btn-sm" style="height:28px" id="trAiQuizBtn">' + (isAr ? 'أسئلة مراجعة' : 'Study Quiz') + '</button>' +
+      '</div>' +
       '<textarea class="transcript-box" dir="auto" readonly>' + esc(text) + '</textarea>' +
     '</div>';
 
   document.getElementById('trViewPlain').addEventListener('click', () => { state.transcriptView = 'plain'; renderTranscriptResult(); });
   document.getElementById('trViewSrt').addEventListener('click', () => { state.transcriptView = 'srt'; renderTranscriptResult(); });
   document.getElementById('trCopyBtn').addEventListener('click', async () => { await navigator.clipboard.writeText(text).catch(() => {}); toast(isAr ? 'تم النسخ للحافظة' : 'Copied to clipboard'); });
+  const copyPrompt = async (prefix) => {
+    await navigator.clipboard.writeText(prefix + '\\n\\n---\\n' + d.plainText).catch(() => {});
+    toast(isAr ? 'تم نسخ الأمر + النص! الصقه في ChatGPT أو Gemini' : 'Copied prompt + transcript! Paste in ChatGPT or Gemini');
+  };
+  document.getElementById('trAiSumBtn').addEventListener('click', () => copyPrompt(isAr ? 'لخّص نص الفيديو التالي بوضوح في فقرات منظمة وأهم الأفكار العملية:' : 'Summarize the following video transcript clearly into structured sections and actionable takeaways:'));
+  document.getElementById('trAiKeyBtn').addEventListener('click', () => copyPrompt(isAr ? 'استخرج أهم 10 نقاط ومعلومات أساسية من نص الفيديو التالي في قائمة نقطية مرتبة:' : 'Extract the top 10 key takeaways and core insights from the following video transcript as concise bullet points:'));
+  document.getElementById('trAiQuizBtn').addEventListener('click', () => copyPrompt(isAr ? 'أنشئ 10 أسئلة مراجعة (اختيار من متعدد مع الإجابات الصحيحة) بناءً على نص المحاضرة/الفيديو التالي:' : 'Create a 10-question multiple-choice study quiz with an answer key based on the following video transcript:'));
   const dlBlob = (content, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   document.getElementById('trSaveTxtBtn').addEventListener('click', () => dlBlob(d.plainText, 'transcript.txt'));
   document.getElementById('trSaveSrtBtn').addEventListener('click', () => dlBlob(d.srt, 'subtitles.srt'));
@@ -1942,6 +2071,33 @@ es.addEventListener('after_queue_triggered', (e) => {
   toast(state.lang === 'ar' ? 'انتهت قائمة الانتظار: ' + d.action : 'Queue finished: ' + d.action);
   notifyDesktop('Nazzel', 'Queue finished (' + d.action + ')');
 });
+es.addEventListener('schedule_update', (e) => {
+  const d = JSON.parse(e.data);
+  state.scheduledStartAt = d.startAt || null;
+  renderScheduleBanner();
+});
+es.addEventListener('schedule_triggered', (e) => {
+  const d = JSON.parse(e.data);
+  toast(state.lang === 'ar' ? 'بدأ التحميل المجدول (' + (d.resumed || 0) + ')' : 'Scheduled queue started (' + (d.resumed || 0) + ')');
+  notifyDesktop('Nazzel', 'Scheduled downloads started');
+});
+es.addEventListener('extension_url', (e) => {
+  const d = JSON.parse(e.data);
+  if (!d || !d.url) return;
+  urlInput.value = d.url;
+  clearUrlBtn.style.display = 'inline-flex';
+  const kbd = document.getElementById('urlKbdHint');
+  if (kbd) kbd.style.display = 'none';
+  updatePlatformBadge();
+  switchView('download');
+  if (d.mode === 'best') {
+    triggerDownload({ url: d.url, formatId: 'bestvideo+bestaudio/best', audioOnly: false });
+  } else if (d.mode === 'audio') {
+    triggerDownload({ url: d.url, formatId: 'bestaudio/best', audioOnly: true });
+  } else {
+    analyzeCurrentUrl();
+  }
+});
 es.addEventListener('app_event', (e) => {
   const data = JSON.parse(e.data);
   state.jobs = data.jobs || []; renderJobs();
@@ -1951,6 +2107,7 @@ es.addEventListener('app_event', (e) => {
 
 applyLang(state.lang);
 loadDoctor();
+loadWatchlist();
 renderJobs();
 requestAnimationFrame(() => syncAllSliders(true));
 if (document.fonts && document.fonts.ready) {

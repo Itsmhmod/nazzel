@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Nazzel — Send to Desktop Downloader",
+  "version": "0.3.0",
+  "description": "Send any YouTube, TikTok, X, Instagram or playlist link straight to your Nazzel Desktop App in one click.",
+  "permissions": ["contextMenus", "activeTab"],
+  "host_permissions": ["http://127.0.0.1:47821/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Send to Nazzel",
+    "default_popup": "popup.html"
+  }
+}

@@ -222,6 +222,11 @@ export function renderDesktopAppHtml(token: string, version: string): string {
             <p class="page-sub" id="queueThroughput">Idle · Ready for downloads</p>
           </div>
           <div class="queue-bulk">
+            <div class="sched-pill" id="scheduleWrap">
+              <input id="scheduleTimeInput" type="time" class="sched-input" title="Start queue at specific time" />
+              <button class="btn btn-sm" id="scheduleSetBtn" style="height:26px;padding:0 9px;font-size:11.5px" data-i18n="scheduleSetBtn">Schedule</button>
+              <button class="btn btn-ghost btn-icon" id="scheduleClearBtn" style="display:none;width:24px;height:24px" title="Cancel schedule">×</button>
+            </div>
             <select id="afterQueueSelect" style="height:32px;padding:0 10px;font-size:12px" data-i18n-title="afterQueueTip" title="Action when all downloads finish">
               <option value="none" data-i18n="aqNone">After Queue: Nothing</option>
               <option value="notify" data-i18n="aqNotify">After Queue: Alert</option>
@@ -235,7 +240,9 @@ export function renderDesktopAppHtml(token: string, version: string): string {
             <button class="btn btn-sm" id="clearFinishedBtn" data-i18n="clearFinished">Clear Finished</button>
           </div>
         </div>
+        <div id="scheduleBanner" class="update-banner" style="margin-bottom:14px"></div>
         <div id="queueList"></div>
+        <div id="watchlistArea" style="margin-top:18px"></div>
       </section>
 
       <!-- TOOLS VIEW (Studio Bento Hub) -->
