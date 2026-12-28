@@ -1,0 +1,17 @@
+# Created for Microsoft winget-pkgs submission
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: Itsmhmod.Nazzel
+PackageVersion: 0.2.0
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Itsmhmod/nazzel/releases/download/v0.2.0/Nazzel-0.2.0-Windows-Setup.exe
+    InstallerSha256: A8490E8176663BDEC4DB0F3777639CA30490B31F07467D12AF2298F7783B78CA
+ManifestType: installer
+ManifestVersion: 1.6.0

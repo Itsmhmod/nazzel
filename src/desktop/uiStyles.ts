@@ -989,6 +989,45 @@ body.is-desktop #view-download.active {
   pointer-events: auto;
   transform: translateX(-50%) translateY(0) scale(1);
 }
+.clip-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px) scale(0.96);
+  z-index: 125;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: var(--specular), var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  max-width: 92vw;
+  transition: opacity 0.32s var(--ease-out-expo), transform 0.4s var(--ease-out-expo);
+}
+.clip-bar.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.update-banner {
+  display: none;
+  max-width: 920px;
+  margin: 0 auto 14px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  animation: paneEnter 0.38s var(--ease-out-expo);
+}
+.update-banner.show { display: flex; }
 .mini-track {
   width: 96px;
   height: 5px;

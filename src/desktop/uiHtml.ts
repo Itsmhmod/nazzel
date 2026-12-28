@@ -46,6 +46,17 @@ export function renderDesktopAppHtml(token: string, version: string): string {
     <button class="btn btn-cta btn-sm" style="height:28px;border-radius:999px" id="miniBarOpenBtn" data-i18n="navQueue">Queue</button>
   </div>
 
+  <!-- Smart Clipboard Watcher Floating Pill -->
+  <div class="clip-bar" id="clipBar">
+    <span class="h-dot ok" style="width:7px;height:7px;flex-shrink:0"></span>
+    <div style="min-width:0;flex:1">
+      <div style="font-size:12px;font-weight:700" data-i18n="clipDetectedLbl">Video link copied</div>
+      <div id="clipBarUrl" dir="ltr" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px"></div>
+    </div>
+    <button class="btn btn-cta btn-sm" style="height:28px;border-radius:999px" id="clipBarAnalyzeBtn" data-i18n="analyze">Analyze</button>
+    <button class="btn btn-ghost btn-icon" style="width:26px;height:26px" id="clipBarDismissBtn" title="Dismiss">×</button>
+  </div>
+
   <!-- Command Palette (Ctrl+K) -->
   <div class="cmd-bg" id="cmdBackdrop">
     <div class="cmd-box">
@@ -109,6 +120,18 @@ export function renderDesktopAppHtml(token: string, version: string): string {
 
     <!-- Main Workspace -->
     <main class="workspace">
+      <!-- Quiet In-App Update Banner (auto-shown only when newer release exists) -->
+      <div class="update-banner" id="updateBanner">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="tag t-accent">NEW</span>
+          <span id="updateBannerText" style="font-size:12.5px;font-weight:600"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <a class="btn btn-cta btn-sm" style="height:28px;text-decoration:none" href="https://github.com/Itsmhmod/nazzel/releases/latest" target="_blank" rel="noopener" data-i18n="downloadUpdateBtn">Download Update</a>
+          <button class="btn btn-ghost btn-icon" style="width:26px;height:26px" id="dismissUpdateBtn" title="Dismiss">×</button>
+        </div>
+      </div>
+
       <!-- DOWNLOAD VIEW -->
       <section class="view active" id="view-download">
         <div class="hero-center">
@@ -703,6 +726,15 @@ export function renderDesktopAppHtml(token: string, version: string): string {
             </div>
             <div class="pref-row">
               <div>
+                <div class="pref-label" data-i18n="clipWatchLbl">Smart Clipboard Watcher</div>
+                <div class="pref-hint" data-i18n="clipWatchHint">Detect copied YouTube, TikTok, X or Instagram links automatically with a 1-click Analyze pill</div>
+              </div>
+              <div class="switch-row" data-toggle="clipboardWatcher" style="border:none;padding:0;background:transparent">
+                <div class="sw"></div>
+              </div>
+            </div>
+            <div class="pref-row">
+              <div>
                 <div class="pref-label" data-i18n="desktopIntegrationLbl">Desktop Integration</div>
                 <div class="pref-hint" data-i18n="desktopIntegrationHint">Create a Windows desktop icon or enable completion alerts</div>
               </div>
@@ -877,6 +909,7 @@ export function renderDesktopAppHtml(token: string, version: string): string {
               <div style="font-size:12px;color:var(--muted);margin-top:2px" data-i18n="engineAutoHint">Nazzel verifies SHA-256 checksums and auto-installs any missing or broken tool</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" id="updateYtdlpBtn" data-i18n="updateYtdlpBtn">Update yt-dlp</button>
               <button class="btn btn-sm" id="refreshDoctorBtn" data-i18n="recheckBtn">Re-check</button>
               <button class="btn btn-cta btn-sm" style="height:32px" id="repairBtn" data-i18n="autoFixBtn">Auto-Fix All</button>
             </div>

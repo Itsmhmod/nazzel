@@ -10,6 +10,7 @@ import { HistoryManager } from '@nazzel/application/HistoryManager.js';
 import { RecoveryManager } from '@nazzel/application/RecoveryManager.js';
 import { DownloadOrchestrator } from '@nazzel/application/DownloadOrchestrator.js';
 import { FfprobeRunner } from '@nazzel/infrastructure/ffmpeg/FfprobeRunner.js';
+import { ClipboardReader } from '@nazzel/infrastructure/clipboard/ClipboardReader.js';
 import { DiagnosticsRunner } from '@nazzel/application/DiagnosticsRunner.js';
 
 export type CompositionRoot = Awaited<ReturnType<typeof createCompositionRoot>>;
@@ -109,6 +110,8 @@ export async function createCompositionRoot(configPath?: string) {
     downloaderWrapper,
   );
 
+  const clipboard = new ClipboardReader();
+
   return {
     orchestrator,
     eventBus,
@@ -118,5 +121,6 @@ export async function createCompositionRoot(configPath?: string) {
     depManager,
     queueManager,
     lifecycleManager,
+    clipboard,
   };
 }

@@ -60,6 +60,7 @@ const state = {
       sponsorBlock: false,
       splitChapters: false,
       autoPasteAnalyze: true,
+      clipboardWatcher: false,
       audioFormat: 'mp3',
       containerFormat: 'mp4',
       cookiesFromBrowser: '',
@@ -102,6 +103,11 @@ const I18N = {
     cmdHintShort: 'Commands',
     autoPasteLbl: 'Auto-Analyze on Global Paste',
     autoPasteHint: 'Pressing Ctrl+V anywhere in Nazzel immediately analyzes the copied link',
+    clipWatchLbl: 'Smart Clipboard Watcher',
+    clipWatchHint: 'Detect copied YouTube, TikTok, X or Instagram links automatically with a 1-click Analyze pill',
+    clipDetectedLbl: 'Video link copied',
+    updateYtdlpBtn: 'Update yt-dlp',
+    downloadUpdateBtn: 'Download Update',
     resetDefaultsBtn: 'Reset Defaults',
     stGeneral: 'General',
     stAppearance: 'Appearance',
@@ -352,6 +358,11 @@ const I18N = {
     aqNotify: 'بعد الانتظار: تنبيه',
     aqSleep: 'بعد الانتظار: وضع السكون',
     aqShutdown: 'بعد الانتظار: إغلاق الجهاز (30ث)',
+    clipWatchLbl: 'مراقبة الحافظة الذكية',
+    clipWatchHint: 'اكتشاف روابط يوتيوب وتيك توك وإكس المنسوخة تلقائيًا مع زر تحليل سريع بضغطة واحدة',
+    clipDetectedLbl: 'تم نسخ رابط فيديو',
+    updateYtdlpBtn: 'تحديث yt-dlp',
+    downloadUpdateBtn: 'تحميل التحديث',
     supportTitle: 'ادعم تطوير Nazzel',
     supportHint: 'البرنامج مجاني ومفتوح المصدر 100% بدون أي إعلانات. دعمك يساعد على استمرار التطوير والتحديث.',
     starGithubBtn: 'نجمة على GitHub',
@@ -1798,6 +1809,24 @@ async function loadDoctor() {
   } catch {}
 }
 document.getElementById('refreshDoctorBtn').addEventListener('click', loadDoctor);
+document.getElementById('updateYtdlpBtn').addEventListener('click', async () => {
+  const b = document.getElementById('updateYtdlpBtn');
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  const isAr = state.lang === 'ar';
+  appendRepairLog(isAr ? 'جاري تحديث yt-dlp إلى أحدث إصدار...' : 'Updating yt-dlp to latest release...');
+  try {
+    await api('/api/install-dep', { method: 'POST', body: JSON.stringify({ name: 'yt-dlp' }) });
+    appendRepairLog('✓ yt-dlp updated');
+    await loadDoctor();
+    toast(isAr ? 'تم تحديث yt-dlp بنجاح' : 'yt-dlp updated!');
+  } catch (err) {
+    appendRepairLog('yt-dlp ERROR: ' + err.message);
+    toast(err.message, true);
+  } finally {
+    b.disabled = false;
+    b.textContent = t('updateYtdlpBtn');
+  }
+});
 document.getElementById('clearCacheBtn').addEventListener('click', async () => {
   try {
     const { cleared } = await api('/api/clear-cache', { method: 'POST' });
@@ -1913,5 +1942,60 @@ requestAnimationFrame(() => syncAllSliders(true));
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => syncAllSliders(true));
 }
+
+// Quiet In-App Update Notification (once per session, non-intrusive)
+document.getElementById('dismissUpdateBtn')?.addEventListener('click', () => {
+  document.getElementById('updateBanner')?.classList.remove('show');
+});
+setTimeout(async () => {
+  try {
+    const { update } = await api('/api/check-update');
+    if (update && update.hasUpdate && update.latestVersion) {
+      const txt = document.getElementById('updateBannerText');
+      if (txt) {
+        txt.textContent = state.lang === 'ar'
+          ? 'تحديث جديد متاح: Nazzel v' + update.latestVersion + ' (الحالي v' + update.currentVersion + ')'
+          : 'Update available: Nazzel v' + update.latestVersion + ' (current v' + update.currentVersion + ')';
+      }
+      document.getElementById('updateBanner')?.classList.add('show');
+    }
+  } catch {}
+}, 4500);
+
+// Optional Smart Clipboard Watcher (100% opt-in via Settings -> General)
+let lastSeenClipUrl = '';
+let pendingClipUrl = '';
+const MEDIA_CLIP_RE = /^https?:\\/\\/(www\\.|m\\.)?(youtube\\.com|youtu\\.be|tiktok\\.com|vm\\.tiktok\\.com|x\\.com|twitter\\.com|instagram\\.com|facebook\\.com|fb\\.watch|vimeo\\.com|soundcloud\\.com)\\//i;
+
+document.getElementById('clipBarDismissBtn')?.addEventListener('click', () => {
+  document.getElementById('clipBar')?.classList.remove('show');
+  pendingClipUrl = '';
+});
+document.getElementById('clipBarAnalyzeBtn')?.addEventListener('click', () => {
+  const u = pendingClipUrl;
+  document.getElementById('clipBar')?.classList.remove('show');
+  if (!u) return;
+  urlInput.value = u;
+  clearUrlBtn.style.display = 'inline-flex';
+  const kbd = document.getElementById('urlKbdHint');
+  if (kbd) kbd.style.display = 'none';
+  updatePlatformBadge();
+  switchView('download');
+  analyzeCurrentUrl();
+});
+
+setInterval(async () => {
+  if (!state.pro.clipboardWatcher) return;
+  try {
+    const { text } = await api('/api/clipboard');
+    if (!text || text === lastSeenClipUrl || !MEDIA_CLIP_RE.test(text)) return;
+    lastSeenClipUrl = text;
+    if (urlInput.value.trim() === text) return;
+    pendingClipUrl = text;
+    const urlEl = document.getElementById('clipBarUrl');
+    if (urlEl) urlEl.textContent = text;
+    document.getElementById('clipBar')?.classList.add('show');
+  } catch {}
+}, 2600);
 `;
 }

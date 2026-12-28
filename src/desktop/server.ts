@@ -1187,6 +1187,12 @@ export async function startDesktopServer(
         return;
       }
 
+      if (method === 'GET' && pathname === '/api/clipboard') {
+        const text = await root.clipboard.readText();
+        sendJson(res, 200, { text });
+        return;
+      }
+
       if (method === 'POST' && pathname === '/api/create-shortcut') {
         const shortcutPath = await createDesktopShortcut();
         sendJson(res, 200, { shortcutPath });

@@ -1,0 +1,29 @@
+# Created for Microsoft winget-pkgs submission
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: Itsmhmod.Nazzel
+PackageVersion: 0.2.0
+PackageLocale: en-US
+Publisher: Nazzel Contributors
+PublisherUrl: https://github.com/Itsmhmod/nazzel
+PublisherSupportUrl: https://github.com/Itsmhmod/nazzel/issues
+PackageName: Nazzel
+PackageUrl: https://itsmhmod.github.io/nazzel/
+License: MIT
+LicenseUrl: https://github.com/Itsmhmod/nazzel/blob/main/LICENSE
+ShortDescription: Precision open-source desktop media downloader and offline FFmpeg studio.
+Description: >-
+  Nazzel is a free, open-source native desktop media downloader and offline FFmpeg studio
+  for Windows, macOS, and Linux. Download 4K/2K/1080p videos, playlists, and lossless audio
+  from 1,000+ sites with SponsorBlock, captions, 6 built-in offline FFmpeg tools, 3 themes,
+  and full Arabic RTL support.
+Tags:
+  - downloader
+  - ffmpeg
+  - media
+  - open-source
+  - video
+  - yt-dlp
+ReleaseNotesUrl: https://github.com/Itsmhmod/nazzel/releases/tag/v0.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
