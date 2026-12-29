@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-29
+
+### Added
+- **Frame-Accurate Visual Clip Trimmer**: Dual-handle timeline slider, quick presets (`First 30s`, `First 1m`, `Last 30s`), Arabic numeral normalization, unique `[clip ...]` filenames, `--force-keyframes-at-cuts`, and automatic local FFmpeg fallback so 100% of sites produce exact clips.
+- **Schedule Queue (Overnight Auto-Start)**: Set a start time in the Queue tab to automatically launch queued downloads overnight and pair with `After Queue: Sleep / Shutdown`.
+- **Smart Playlist Watchlist Sync**: Save playlists and sync only newly uploaded videos without re-downloading previously fetched items.
+- **AI-Ready Transcript Prompts**: 1-click `Summarize`, `Key Takeaways`, and `Study Quiz` prompt copy buttons inside the Transcript Extractor for ChatGPT & Gemini.
+- **Browser Extension (Chrome / Edge / Brave)**: Lightweight Manifest V3 extension (`Nazzel-Browser-Extension-v0.3.0.zip`) with right-click *Send to Nazzel* over authenticated loopback.
+
+### Fixed
+- **Live Progress Streaming**: Stream `stderr` and `ffmpeg` `\r` progress lines (`--no-quiet`, `--progress-delta 0.25`) so clip trims and HLS downloads animate smoothly from 0% to 100%, with an animated indeterminate bar during initial connection.
+- **Faster Analyze & Download Startup**: Enabled persistent `yt-dlp` cache directory (`--cache-dir`) and `--concurrent-fragments 4` to avoid re-deciphering player scripts on every run.
+- **Natural Arabic Localization**: Refined Arabic UI labels across Download, Tools Studio, Queue, and Settings to natural, everyday phrasing.
+
 ## [0.2.1] - 2026-12-28
 
 ### Added

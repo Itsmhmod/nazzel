@@ -67,11 +67,19 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all Desktop artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist-desktop
           merge-multiple: true
+
+      - name: Package Browser Extension (.zip)
+        run: |
+          cd extension
+          zip -r "../dist-desktop/Nazzel-Browser-Extension-${GITHUB_REF_NAME}.zip" .
 
       - name: Generate DESKTOP_SHA256SUMS.txt
         working-directory: dist-desktop
