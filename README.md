@@ -81,8 +81,8 @@ Most media downloaders force an ugly trade-off: shady web converters packed with
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Smart Automation & Queue Control</h3>
-      <p>Auto-cut sponsor segments via <strong>SponsorBlock</strong>, embed AR/EN captions, split videos by YouTube Chapters, pause/resume partial downloads, limit bandwidth, import browser cookies, and schedule <strong>After-Queue actions</strong> (<code>Alert</code>, <code>Sleep PC</code>, <code>Shutdown</code>).</p>
+      <h3>Smart Automation, Clip Trimmer &amp; Queue Control</h3>
+      <p>Cut exact segments with the <strong>Frame-Accurate Clip Trimmer</strong> (with automatic FFmpeg fallback), <strong>Schedule Queue</strong> for overnight downloads, auto-sync new episodes via <strong>Playlist Watchlist</strong>, cut sponsor ads via <strong>SponsorBlock</strong>, embed AR/EN captions, split chapters, and trigger <strong>After-Queue actions</strong> (<code>Alert</code>, <code>Sleep</code>, <code>Shutdown</code>).</p>
     </td>
     <td width="50%" valign="top">
       <h3>Self-Healing Cross-Platform Engine</h3>
@@ -110,7 +110,7 @@ Six built-in utilities right inside Nazzel — no web uploads, no watermarks, **
 | Tool | What It Does | Runs |
 | :--- | :--- | :---: |
 | **Playlist Calculator** | Computes total duration across `1x`, `1.25x`, `1.5x`, `1.75x`, and `2x` playback speeds, custom ranges, and daily study finish dates. | Local `yt-dlp` |
-| **Transcript Extractor** | Extracts clean, timestamp-free text ready for ChatGPT/Gemini or downloadable `.SRT` & `.TXT` subtitle files. | Local `yt-dlp` |
+| **Transcript Extractor** | Extracts clean, timestamp-free text with **1-click AI Prompts** (Summarize, Key Takeaways, Study Quiz) for ChatGPT/Gemini or downloadable `.SRT` & `.TXT` subtitle files. | Local `yt-dlp` |
 | **Offline FFmpeg Converter** | Extract MP3, compress to **Exact Target Size** (`8 MB Discord`, `16 MB WhatsApp`, `25 MB Email`, or custom MB), convert to MP4, create GIFs, mute, change speed (`1.5x` / `2.0x`), and trim clips. | **100% Offline** |
 | **Lossless Video Merger** | Join 2 or more videos into a single MP4 in seconds with stream-copy (zero re-encoding, zero quality loss). | **100% Offline** |
 | **HD Cover Grabber** | Fetch, preview, and save the highest-resolution cover art / thumbnail from any video URL. | Local |
