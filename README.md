@@ -10,7 +10,7 @@
   <br /><br />
 
   <p>
-    <a href="https://itsmhmod.github.io/nazzel/">
+    <a href="https://nazzel-web.vercel.app/">
       <img src="docs/assets/badge-website.svg" alt="Live Website" height="30" />
     </a>
     &nbsp;
@@ -28,7 +28,8 @@
   </p>
 
   <p>
-    <a href="https://itsmhmod.github.io/nazzel/"><strong>Website</strong></a> &nbsp;·&nbsp;
+    <a href="https://nazzel-web.vercel.app/"><strong>Website</strong></a> &nbsp;·&nbsp;
+    <a href="https://github.com/Itsmhmod/nazzel-android"><strong>Android App</strong></a> &nbsp;·&nbsp;
     <a href="#why-nazzel"><strong>Why Nazzel?</strong></a> &nbsp;·&nbsp;
     <a href="#media-tools-studio"><strong>Media Tools Studio</strong></a> &nbsp;·&nbsp;
     <a href="#visual-tour"><strong>Visual Tour</strong></a> &nbsp;·&nbsp;
@@ -150,12 +151,12 @@ Six built-in utilities right inside Nazzel — no web uploads, no watermarks, **
 
 **Windows (PowerShell):**
 ```powershell
-irm https://itsmhmod.github.io/nazzel/install.ps1 | iex
+irm https://nazzel-web.vercel.app/install.ps1 | iex
 ```
 
 **macOS & Linux:**
 ```bash
-curl -fsSL https://itsmhmod.github.io/nazzel/install.sh | bash
+curl -fsSL https://nazzel-web.vercel.app/install.sh | bash
 ```
 
 ### Direct Installers
@@ -167,6 +168,7 @@ Grab the native build for your operating system from **[GitHub Releases](https:/
 | **Windows** | `x64` | `Nazzel-Setup.exe` (Installer) · `Nazzel-Portable.exe` (Portable) |
 | **macOS** | Apple Silicon (`arm64`) & Intel (`x64`) | `Nazzel-macOS-arm64.dmg` · `Nazzel-macOS-x64.dmg` |
 | **Linux** | `x64` | `Nazzel-Linux-x64.AppImage` · `Nazzel-Linux-x64.deb` |
+| **Android** | `arm64-v8a` & Universal | **[Nazzel Mobile (Kotlin + Compose)](https://github.com/Itsmhmod/nazzel-android/releases/latest)** |
 
 > Every release includes `DESKTOP_SHA256SUMS.txt` so you can verify artifact integrity before running.
 
@@ -279,7 +281,7 @@ If Nazzel saves you time, you can support ongoing development directly:
 | **USDT / BNB / ETH** | BNB Smart Chain (`BEP20`) | `0x1a729f200d2cc4c81ac6fc76c30fd7f78d924f0c` |
 | **Bitcoin (BTC)** | Bitcoin Mainnet | `16S4ebN5KLDMfG6CCr7vCwvWeSgQNMjD2Q` |
 
-Or visit the dedicated Support page at **[itsmhmod.github.io/nazzel/support.html](https://itsmhmod.github.io/nazzel/support.html)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!
+Or visit the dedicated Support page at **[nazzel-web.vercel.app/support](https://nazzel-web.vercel.app/support)** — and giving the repo a **Star** helps even more people discover ad-free open-source tools!
 
 ---
 
